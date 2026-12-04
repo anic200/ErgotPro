@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ΕΡΓΟΤΑΞΙΟ PRO v7 (PIN + Supabase Ready) — QR Κάρτα Εργασίας, Μετακινήσεις Εργοταξίων & Ρόλοι</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Εργοτάξιο Pro" />
+  <title>ΕΡΓΟΤΑΞΙΟ PRO v8 — Login, QR Κάρτα Εργασίας, Μετακινήσεις & Ρόλοι</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -36,6 +39,38 @@
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
+    }
+
+    /* Login Screen */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0369a1 100%);
+    }
+    .login-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.35);
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .login-brand .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 7px 11px;
+      border-radius: 8px;
     }
 
     /* Top Bar */
@@ -89,7 +124,7 @@
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 8px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       max-width: 100%;
     }
 
@@ -100,10 +135,14 @@
       font-size: 13px;
     }
 
-    .role-select {
-      background: #0369a1 !important;
-      border-color: #38bdf8 !important;
+    .user-chip {
+      background: #0369a1;
+      border: 1px solid #38bdf8;
+      color: #fff;
+      font-size: 12.5px;
       font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
     }
 
     .btn {
@@ -129,7 +168,7 @@
     .btn-warning { background: #d97706; color: #fff; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
     .btn-sm { padding: 5px 9px; font-size: 12px; }
-    .btn-lg { padding: 12px 18px; font-size: 15px; }
+    .btn-lg { padding: 11px 16px; font-size: 14.5px; }
 
     /* Alerts */
     .weather-banner {
@@ -345,22 +384,7 @@
       margin: 10px auto;
     }
 
-    .pin-lock-box {
-      max-width: 420px;
-      margin: 12px auto;
-      background: var(--surface-alt);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 18px;
-      text-align: center;
-    }
-
-    .route-box {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 12px;
-    }
+    .route-box { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
 
     /* Gantt */
     .gantt-container {
@@ -496,60 +520,7 @@
 </head>
 <body>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-badge">EP v7</div>
-        <div>
-          <h1>ΕΡΓΟΤΑΞΙΟ PRO — QR, PIN, Μετακινήσεις & Ρόλοι</h1>
-          <span>Μονώσεις • Στεγανοποιήσεις • Μεταλλικές Κατασκευές</span>
-        </div>
-      </div>
-
-      <div class="topbar-controls no-print">
-        <select id="roleSelect" class="role-select" title="Εναλλαγή Ρόλου Χρήστη (Δοκιμή)">
-          <option value="admin">👑 Ρόλος: Διαχειριστής (Εσείς)</option>
-          <option value="foreman">👷‍♂️ Ρόλος: Εργοδηγός</option>
-          <option value="worker">🪪 Ρόλος: Εργαζόμενος (Κάρτα QR)</option>
-        </select>
-
-        <select id="foremanProfileSelect" style="display:none;" title="Επιλογή Εργοδηγού"></select>
-        <select id="workerProfileSelect" style="display:none;" title="Επιλογή Εργαζομένου"></select>
-
-        <select id="projectSelect" title="Επιλογή Έργου"></select>
-
-        <select id="weatherSelect" title="Καιρικές Συνθήκες Εργοταξίου">
-          <option value="clear">☀️ Καιρός: Αίθριος</option>
-          <option value="humidity">💧 Καιρός: Υγρασία / Δροσιά</option>
-          <option value="rain">🌧️ Καιρός: Βροχή</option>
-          <option value="wind">💨 Καιρός: Ισχυρός Άνεμος</option>
-        </select>
-
-        <button class="btn btn-primary btn-sm" id="btnReport" onclick="openReportModal()">📲 Αναφορά</button>
-        <button class="btn btn-dark btn-sm" id="btnBackup" onclick="exportBackup()">💾 Backup</button>
-        <button class="btn btn-dark btn-sm" id="btnImport" onclick="document.getElementById('importFileInput').click()">📂 Εισαγωγή</button>
-        <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importBackup(event)" />
-        <button class="btn btn-dark btn-sm" onclick="resetDemoData()" title="Επαναφορά αρχικών δεδομένων">🔄</button>
-      </div>
-    </div>
-  </header>
-
-  <div class="weather-banner" id="alertsBanner"></div>
-
-  <div class="app-shell">
-    <aside class="sidebar no-print">
-      <nav class="nav-list" id="navList"></nav>
-
-      <div class="sidebar-meta">
-        <div><strong>Ημερομηνία Αναφοράς:</strong> <span id="refDateLabel">02/12/2026</span></div>
-        <div><strong>Σύμβαση Έργου 1:</strong> 3200_261112_GRA</div>
-        <div><strong>Απεγκατάσταση:</strong> 10/03/2027</div>
-        <div style="margin-top:6px;">Έκδοση v7: Προστασία καρτέλας εργαζομένου με 4ψήφιο PIN, διασταυρούμενο Check-In / Check-Out & συγχρονισμό Supabase.</div>
-      </div>
-    </aside>
-
-    <main class="main-content" id="mainView"></main>
-  </div>
+  <div id="root"></div>
 
   <!-- Report Modal -->
   <div class="modal-backdrop" id="reportModal">
@@ -569,16 +540,17 @@
   </div>
 
   <script>
-    // === SUPABASE CONFIG (Συμπληρώστε από Project Settings -> Data API / API Keys) ===
-    const SUPABASE_CONFIG_KEY = "ergotaxio_pro_v7_supabase_cfg";
-    const DEFAULT_SUPABASE_CFG = {
-      enabled: false,
-      url: "",
+    // === ΕΝΣΩΜΑΤΩΜΕΝΗ ΣΥΝΔΕΣΗ SUPABASE (v8) ===
+    // Συμπληρώστε το anon/publishable key σας εδώ ή από τις ρυθμίσεις Διαχειριστή
+    const EMBEDDED_SUPABASE = {
+      enabled: true,
+      url: "https://yznooamemsvtfwwejrk.supabase.co",
       anonKey: "",
-      workspaceId: "bidos-main"
+      workspaceId: "ErgotPro-main"
     };
 
-    const STORAGE_KEY = "ergotaxio_pro_v7_data";
+    const SUPABASE_CONFIG_KEY = "ergotaxio_pro_v8_supabase_cfg";
+    const STORAGE_KEY = "ergotaxio_pro_v8_data";
     const TODAY_ISO = "2026-12-02";
     const DEMOB_ISO = "2027-03-10";
     const STANDARD_HOURS = 8;
@@ -588,7 +560,7 @@
     const ALL_TABS = [
       { id: "dashboard", label: "📊 Επισκόπηση" },
       { id: "qr_attendance", label: "🪪 Κάρτα QR & Μετακινήσεις" },
-      { id: "my_card", label: "📱 Η Κάρτα μου (Εργαζόμενος)" },
+      { id: "my_card", label: "📱 Η Κάρτα μου" },
       { id: "schedule", label: "📅 Χρονοδιάγραμμα" },
       { id: "tasks", label: "📋 Εργασίες (Kanban)" },
       { id: "billing", label: "💶 Επιμετρήσεις" },
@@ -596,24 +568,32 @@
       { id: "protocols", label: "🛡️ Πρωτόκολλα" },
       { id: "docs", label: "📁 Σχέδια & Δελτία" },
       { id: "diary", label: "📓 Ημερολόγιο" },
-      { id: "roles_settings", label: "🔐 Ρόλοι & Δικαιώματα" }
+      { id: "roles_settings", label: "🔐 Ρόλοι & Χρήστες" }
     ];
 
     const DEFAULT_STATE = {
-      currentRole: "admin", // "admin" | "foreman" | "worker"
-      currentForemanId: "f1",
-      currentWorkerId: "w2",
-      unlockedWorkerIds: [],
-      pinErrorMsg: "",
+      session: {
+        loggedIn: false,
+        role: null, // "admin" | "foreman" | "worker"
+        userId: null,
+        username: "",
+        displayName: ""
+      },
+      loginErrorMsg: "",
+      adminAccount: {
+        username: "admin",
+        password: "1234",
+        displayName: "Διαχειριστής (Bidos Construction)"
+      },
       selectedProjectId: "all",
       activeTab: "qr_attendance",
       zoneFilter: "ALL",
       weather: "clear",
       attendanceDate: TODAY_ISO,
       foremen: [
-        { id: "f1", name: "Γιώργος Μ. (Εργοδηγός Μονώσεων Α)", defaultProject: "p1" },
-        { id: "f2", name: "Χρήστος Δ. (Εργοδηγός Μονώσεων Β/Γ)", defaultProject: "p2" },
-        { id: "f3", name: "Στέφανος Λ. (Εργοδηγός Μεταλλικών)", defaultProject: "p4" }
+        { id: "f1", username: "giorgos", password: "101", name: "Γιώργος Μ. (Εργοδηγός Μονώσεων Α)", defaultProject: "p1" },
+        { id: "f2", username: "christos", password: "102", name: "Χρήστος Δ. (Εργοδηγός Μονώσεων Β/Γ)", defaultProject: "p2" },
+        { id: "f3", username: "stefanos", password: "103", name: "Στέφανος Λ. (Εργοδηγός Μεταλλικών)", defaultProject: "p4" }
       ],
       foremanPermissions: {
         dashboard: true,
@@ -629,152 +609,25 @@
         canEditProgress: true
       },
       projects: [
-        {
-          id: "p1",
-          name: "Έργο 1 — Ξενοδοχείο A (Παράρτημα 5)",
-          shortName: "Ξενοδοχείο A",
-          category: "Μονώσεις - Στεγανοποιήσεις",
-          contractRef: "3200_261112_GRA",
-          areaOrTons: "4.850 τ.μ.",
-          budget: 145000,
-          retentionPct: 5,
-          advancePaid: 15000,
-          progress: 36,
-          status: "Ενεργό",
-          supervisor: "Μηχ. Επίβλεψης Έργου 1"
-        },
-        {
-          id: "p2",
-          name: "Έργο 2 — Ξενοδοχειακό Συγκρότημα Β",
-          shortName: "Συγκρότημα Β",
-          category: "Μονώσεις - Στεγανοποιήσεις",
-          contractRef: "ΣΥΜΒ-ΜΟΝ-02",
-          areaOrTons: "6.200 τ.μ.",
-          budget: 182000,
-          retentionPct: 5,
-          advancePaid: 18000,
-          progress: 24,
-          status: "Ενεργό",
-          supervisor: "Τεχνική Διεύθυνση Β"
-        },
-        {
-          id: "p3",
-          name: "Έργο 3 — Ξενοδοχειακό Συγκρότημα Γ",
-          shortName: "Συγκρότημα Γ",
-          category: "Μονώσεις - Στεγανοποιήσεις",
-          contractRef: "ΣΥΜΒ-ΜΟΝ-03",
-          areaOrTons: "3.900 τ.μ.",
-          budget: 118000,
-          retentionPct: 5,
-          advancePaid: 10000,
-          progress: 14,
-          status: "Υπό Έναρξη",
-          supervisor: "Επιβλέπων Μηχανικός Γ"
-        },
-        {
-          id: "p4",
-          name: "Έργο 4 — Μεταλλικές Κατασκευές (Στέγαστρα / Σκελετός)",
-          shortName: "Μεταλλικά Έργο 4",
-          category: "Μεταλλικές Κατασκευές",
-          contractRef: "ΣΥΜΒ-ΜΕΤ-04",
-          areaOrTons: "48,5 τόνοι",
-          budget: 134000,
-          retentionPct: 5,
-          advancePaid: 12000,
-          progress: 18,
-          status: "Ενεργό",
-          supervisor: "Μελετητής / Επιβλέπων Μεταλλικών"
-        }
+        { id: "p1", name: "Έργο 1 — Ξενοδοχείο A (Παράρτημα 5)", shortName: "Ξενοδοχείο A", category: "Μονώσεις - Στεγανοποιήσεις", contractRef: "3200_261112_GRA", areaOrTons: "4.850 τ.μ.", budget: 145000, retentionPct: 5, advancePaid: 15000, progress: 36, status: "Ενεργό", supervisor: "Μηχ. Επίβλεψης Έργου 1" },
+        { id: "p2", name: "Έργο 2 — Ξενοδοχειακό Συγκρότημα Β", shortName: "Συγκρότημα Β", category: "Μονώσεις - Στεγανοποιήσεις", contractRef: "ΣΥΜΒ-ΜΟΝ-02", areaOrTons: "6.200 τ.μ.", budget: 182000, retentionPct: 5, advancePaid: 18000, progress: 24, status: "Ενεργό", supervisor: "Τεχνική Διεύθυνση Β" },
+        { id: "p3", name: "Έργο 3 — Ξενοδοχειακό Συγκρότημα Γ", shortName: "Συγκρότημα Γ", category: "Μονώσεις - Στεγανοποιήσεις", contractRef: "ΣΥΜΒ-ΜΟΝ-03", areaOrTons: "3.900 τ.μ.", budget: 118000, retentionPct: 5, advancePaid: 10000, progress: 14, status: "Υπό Έναρξη", supervisor: "Επιβλέπων Μηχανικός Γ" },
+        { id: "p4", name: "Έργο 4 — Μεταλλικές Κατασκευές (Στέγαστρα / Σκελετός)", shortName: "Μεταλλικά Έργο 4", category: "Μεταλλικές Κατασκευές", contractRef: "ΣΥΜΒ-ΜΕΤ-04", areaOrTons: "48,5 τόνοι", budget: 134000, retentionPct: 5, advancePaid: 12000, progress: 18, status: "Ενεργό", supervisor: "Μελετητής / Επιβλέπων Μεταλλικών" }
       ],
       workers: [
-        { id: "w1", code: "EMP-001", pin: "1001", name: "Γιώργος Μ.", role: "Εργοδηγός Μονώσεων", dailyWage: 95, hourlyRate: 12, defaultProject: "p1", defaultZone: "SUMMER" },
-        { id: "w2", code: "EMP-002", pin: "1002", name: "Νίκος Κ.", role: "Τεχνίτης Στεγανοποιήσεων", dailyWage: 80, hourlyRate: 10, defaultProject: "p1", defaultZone: "SUMMER" },
-        { id: "w3", code: "EMP-003", pin: "1003", name: "Δημήτρης Π.", role: "Τεχνίτης Στεγανοποιήσεων", dailyWage: 80, hourlyRate: 10, defaultProject: "p1", defaultZone: "GRAND" },
-        { id: "w4", code: "EMP-004", pin: "1004", name: "Κώστας Τ.", role: "Βοηθός Συνεργείου", dailyWage: 60, hourlyRate: 7.5, defaultProject: "p1", defaultZone: "BUILDING A" },
-        { id: "w5", code: "EMP-005", pin: "1005", name: "Στέφανος Λ.", role: "Εφαρμοστής Μεταλλικών", dailyWage: 90, hourlyRate: 11.5, defaultProject: "p4", defaultZone: "METALLIKA" },
-        { id: "w6", code: "EMP-006", pin: "1006", name: "Αντώνης Ρ.", role: "Συγκολλητής / Βοηθός", dailyWage: 75, hourlyRate: 9.5, defaultProject: "p4", defaultZone: "METALLIKA" }
+        { id: "w1", code: "EMP-001", username: "emp001", password: "201", name: "Γιώργος Μ.", role: "Εργοδηγός Μονώσεων", dailyWage: 95, hourlyRate: 12, defaultProject: "p1", defaultZone: "SUMMER" },
+        { id: "w2", code: "EMP-002", username: "nikos", password: "202", name: "Νίκος Κ.", role: "Τεχνίτης Στεγανοποιήσεων", dailyWage: 80, hourlyRate: 10, defaultProject: "p1", defaultZone: "SUMMER" },
+        { id: "w3", code: "EMP-003", username: "dimitris", password: "203", name: "Δημήτρης Π.", role: "Τεχνίτης Στεγανοποιήσεων", dailyWage: 80, hourlyRate: 10, defaultProject: "p1", defaultZone: "GRAND" },
+        { id: "w4", code: "EMP-004", username: "kostas", password: "204", name: "Κώστας Τ.", role: "Βοηθός Συνεργείου", dailyWage: 60, hourlyRate: 7.5, defaultProject: "p1", defaultZone: "BUILDING A" },
+        { id: "w5", code: "EMP-005", username: "emp005", password: "205", name: "Στέφανος Λ.", role: "Εφαρμοστής Μεταλλικών", dailyWage: 90, hourlyRate: 11.5, defaultProject: "p4", defaultZone: "METALLIKA" },
+        { id: "w6", code: "EMP-006", username: "antonis", password: "206", name: "Αντώνης Ρ.", role: "Συγκολλητής / Βοηθός", dailyWage: 75, hourlyRate: 9.5, defaultProject: "p4", defaultZone: "METALLIKA" }
       ],
       qrLogs: [
-        {
-          id: "qr1",
-          date: "2026-12-01",
-          workerId: "w2",
-          checkInProjectId: "p1",
-          checkInZone: "SUMMER",
-          checkIn: "07:00",
-          checkInBy: "Γιώργος Μ. (Εργοδηγός Μονώσεων Α)",
-          checkOutProjectId: "p2",
-          checkOutZone: "BUILDING A",
-          checkOut: "16:30",
-          checkOutBy: "Χρήστος Δ. (Εργοδηγός Μονώσεων Β/Γ)",
-          totalHours: 9.5,
-          regularHours: 8,
-          overtimeHours: 1.5
-        },
-        {
-          id: "qr2",
-          date: "2026-12-01",
-          workerId: "w3",
-          checkInProjectId: "p1",
-          checkInZone: "GRAND",
-          checkIn: "07:15",
-          checkInBy: "Γιώργος Μ. (Εργοδηγός Μονώσεων Α)",
-          checkOutProjectId: "p1",
-          checkOutZone: "GRAND",
-          checkOut: "15:15",
-          checkOutBy: "Γιώργος Μ. (Εργοδηγός Μονώσεων Α)",
-          totalHours: 8,
-          regularHours: 8,
-          overtimeHours: 0
-        },
-        {
-          id: "qr3",
-          date: "2026-12-01",
-          workerId: "w5",
-          checkInProjectId: "p4",
-          checkInZone: "METALLIKA",
-          checkIn: "07:00",
-          checkInBy: "Στέφανος Λ. (Εργοδηγός Μεταλλικών)",
-          checkOutProjectId: "p4",
-          checkOutZone: "METALLIKA",
-          checkOut: "17:00",
-          checkOutBy: "Στέφανος Λ. (Εργοδηγός Μεταλλικών)",
-          totalHours: 10,
-          regularHours: 8,
-          overtimeHours: 2
-        },
-        {
-          id: "qr4",
-          date: "2026-12-02",
-          workerId: "w2",
-          checkInProjectId: "p1",
-          checkInZone: "SUMMER",
-          checkIn: "07:00",
-          checkInBy: "Γιώργος Μ. (Εργοδηγός Μονώσεων Α)",
-          checkOutProjectId: "",
-          checkOutZone: "",
-          checkOut: "",
-          checkOutBy: "",
-          totalHours: 0,
-          regularHours: 0,
-          overtimeHours: 0
-        },
-        {
-          id: "qr5",
-          date: "2026-12-02",
-          workerId: "w4",
-          checkInProjectId: "p1",
-          checkInZone: "BUILDING A",
-          checkIn: "07:10",
-          checkInBy: "Γιώργος Μ. (Εργοδηγός Μονώσεων Α)",
-          checkOutProjectId: "",
-          checkOutZone: "",
-          checkOut: "",
-          checkOutBy: "",
-          totalHours: 0,
-          regularHours: 0,
-          overtimeHours: 0
-        }
+        { id: "qr1", date: "2026-12-01", workerId: "w2", checkInProjectId: "p1", checkInZone: "SUMMER", checkIn: "07:00", checkInBy: "Γιώργος Μ. (Εργοδηγός Μονώσεων Α)", checkOutProjectId: "p2", checkOutZone: "BUILDING A", checkOut: "16:30", checkOutBy: "Χρήστος Δ. (Εργοδηγός Μονώσεων Β/Γ)", totalHours: 9.5, regularHours: 8, overtimeHours: 1.5 },
+        { id: "qr2", date: "2026-12-01", workerId: "w3", checkInProjectId: "p1", checkInZone: "GRAND", checkIn: "07:15", checkInBy: "Γιώργος Μ. (Εργοδηγός Μονώσεων Α)", checkOutProjectId: "p1", checkOutZone: "GRAND", checkOut: "15:15", checkOutBy: "Γιώργος Μ. (Εργοδηγός Μονώσεων Α)", totalHours: 8, regularHours: 8, overtimeHours: 0 },
+        { id: "qr3", date: "2026-12-01", workerId: "w5", checkInProjectId: "p4", checkInZone: "METALLIKA", checkIn: "07:00", checkInBy: "Στέφανος Λ. (Εργοδηγός Μεταλλικών)", checkOutProjectId: "p4", checkOutZone: "METALLIKA", checkOut: "17:00", checkOutBy: "Στέφανος Λ. (Εργοδηγός Μεταλλικών)", totalHours: 10, regularHours: 8, overtimeHours: 2 },
+        { id: "qr4", date: "2026-12-02", workerId: "w2", checkInProjectId: "p1", checkInZone: "SUMMER", checkIn: "07:00", checkInBy: "Γιώργος Μ. (Εργοδηγός Μονώσεων Α)", checkOutProjectId: "", checkOutZone: "", checkOut: "", checkOutBy: "", totalHours: 0, regularHours: 0, overtimeHours: 0 },
+        { id: "qr5", date: "2026-12-02", workerId: "w4", checkInProjectId: "p1", checkInZone: "BUILDING A", checkIn: "07:10", checkInBy: "Γιώργος Μ. (Εργοδηγός Μονώσεων Α)", checkOutProjectId: "", checkOutZone: "", checkOut: "", checkOutBy: "", totalHours: 0, regularHours: 0, overtimeHours: 0 }
       ],
       phases: [
         { id: "ph1", projectId: "p1", zone: "SUMMER", title: "Ζώνη Στεγάνωσης SUMMER", start: "2026-11-17", end: "2026-11-19", progress: 100, crew: "Συνεργείο Μόνωσης 1" },
@@ -782,25 +635,15 @@
         { id: "ph3", projectId: "p1", zone: "GRAND", title: "Δώμα GRAND", start: "2026-11-20", end: "2026-12-31", progress: 48, crew: "Συνεργείο Μόνωσης 2" },
         { id: "ph4", projectId: "p1", zone: "BUILDING A", title: "Παρτέρια BUILDING A", start: "2026-11-23", end: "2026-12-15", progress: 42, crew: "Συνεργείο Μόνωσης 1" },
         { id: "ph5", projectId: "p1", zone: "SUMMER", title: "Εξώστες SUMMER", start: "2026-12-01", end: "2026-12-10", progress: 25, crew: "Συνεργείο Μόνωσης 2" },
-        { id: "ph6", projectId: "p1", zone: "CONNECTING", title: "Ζώνη Στεγάνωσης CONNECTING", start: "2026-12-15", end: "2026-12-18", progress: 0, crew: "Συνεργείο Μόνωσης 1" },
-        { id: "ph7", projectId: "p1", zone: "CONNECTING", title: "Εξώστες CONNECTING", start: "2027-01-01", end: "2027-01-05", progress: 0, crew: "Συνεργείο Μόνωσης 2" },
-        { id: "ph8", projectId: "p1", zone: "SUMMER", title: "Δώμα SUMMER", start: "2027-01-01", end: "2027-01-20", progress: 0, crew: "Συνεργείο Μόνωσης 1" },
-        { id: "ph9", projectId: "p1", zone: "BUILDING B", title: "Παρτέρια BUILDING B", start: "2027-01-05", end: "2027-01-20", progress: 0, crew: "Συνεργείο Μόνωσης 2" },
-        { id: "ph10", projectId: "p1", zone: "CONNECTING", title: "Μπάνια CONNECTING", start: "2027-01-10", end: "2027-01-31", progress: 0, crew: "Συνεργείο Μόνωσης 1" },
-        { id: "ph11", projectId: "p1", zone: "CONNECTING", title: "Δώμα CONNECTING", start: "2027-01-21", end: "2027-01-30", progress: 0, crew: "Συνεργείο Μόνωσης 2" },
-        { id: "ph12", projectId: "p1", zone: "SUMMER", title: "Μπάνια SUMMER", start: "2027-02-01", end: "2027-02-10", progress: 0, crew: "Συνεργείο Μόνωσης 1" },
-        { id: "ph13", projectId: "p1", zone: "GRAND", title: "Δώματα GRAND — όροφοι", start: "2027-02-01", end: "2027-02-28", progress: 0, crew: "Συνεργείο Μόνωσης 2" },
         { id: "ph14", projectId: "p2", zone: "BUILDING A", title: "Θερμομόνωση & Στεγάνωση Δωμάτων Β", start: "2026-11-18", end: "2026-12-20", progress: 35, crew: "Συνεργείο Μόνωσης 3" },
         { id: "ph15", projectId: "p3", zone: "BUILDING B", title: "Υγρομόνωση Υπογείων & Μπαλκονιών Γ", start: "2026-12-03", end: "2027-01-25", progress: 10, crew: "Συνεργείο Μόνωσης 3" },
-        { id: "ph16", projectId: "p4", zone: "METALLIKA", title: "Αγκύρια Βάσης & Κοπή Διατομών IPE/HEA", start: "2026-11-25", end: "2026-12-18", progress: 28, crew: "Συνεργείο Μεταλλικών" },
-        { id: "ph17", projectId: "p4", zone: "METALLIKA", title: "Ανέγερση Μεταλλικού Σκελετού & Αντισκωριακή", start: "2026-12-19", end: "2027-02-15", progress: 0, crew: "Συνεργείο Μεταλλικών" }
+        { id: "ph16", projectId: "p4", zone: "METALLIKA", title: "Αγκύρια Βάσης & Κοπή Διατομών IPE/HEA", start: "2026-11-25", end: "2026-12-18", progress: 28, crew: "Συνεργείο Μεταλλικών" }
       ],
       tasks: [
         { id: "t1", projectId: "p1", zone: "SUMMER", title: "Τελικός έλεγχος & κλείσιμο Φρεατίων SUMMER", crew: "Συνεργείο Μόνωσης 1", priority: "Υψηλή", status: "Σε Εξέλιξη" },
         { id: "t2", projectId: "p1", zone: "SUMMER", title: "Αστάρωμα & 1ο χέρι Εξώστες SUMMER", crew: "Συνεργείο Μόνωσης 2", priority: "Υψηλή", status: "Προς Εκτέλεση" },
         { id: "t3", projectId: "p1", zone: "GRAND", title: "Δοκιμή πλημμυρισμού Δώματος GRAND", crew: "Συνεργείο Μόνωσης 2", priority: "Μεσαία", status: "Έλεγχος Ποιότητας" },
-        { id: "t4", projectId: "p1", zone: "SUMMER", title: "Ολοκλήρωση Ζώνης Στεγάνωσης SUMMER", crew: "Συνεργείο Μόνωσης 1", priority: "Μεσαία", status: "Ολοκληρωμένα" },
-        { id: "t5", projectId: "p4", zone: "METALLIKA", title: "Χάραξη & έλεγχος αγκυρίων βάσης στύλων", crew: "Συνεργείο Μεταλλικών", priority: "Υψηλή", status: "Σε Εξέλιξη" }
+        { id: "t4", projectId: "p1", zone: "SUMMER", title: "Ολοκλήρωση Ζώνης Στεγάνωσης SUMMER", crew: "Συνεργείο Μόνωσης 1", priority: "Μεσαία", status: "Ολοκληρωμένα" }
       ],
       measurements: [
         { id: "m1", projectId: "p1", zone: "SUMMER", desc: "Ζώνη Στεγάνωσης & Φρεάτια SUMMER", qty: 420, unit: "τ.μ.", rate: 28, status: "Υποβλήθηκε" },
@@ -814,60 +657,64 @@
       ],
       protocols: [
         {
-          id: "pr1",
-          projectId: "p1",
-          zone: "GRAND",
-          title: "Δώμα GRAND — Πρωτόκολλο Στεγάνωσης",
-          inspector: "Επιβλέπων Μηχανικός",
-          date: "2026-12-01",
+          id: "pr1", projectId: "p1", zone: "GRAND", title: "Δώμα GRAND — Πρωτόκολλο Στεγάνωσης",
+          inspector: "Επιβλέπων Μηχανικός", date: "2026-12-01",
           steps: [
             { label: "Καθαρισμός υποστρώματος & απομάκρυνση σαθρών", done: true },
             { label: "Εφαρμογή κατάλληλου ασταριού & έλεγχος υγρασίας", done: true },
-            { label: "Ενίσχυση γωνιών, αρμών & υδρορροών (υαλόπλεγμα/ταινία)", done: true },
-            { label: "Εφαρμογή 1ης στρώσης στεγανωτικού", done: true },
-            { label: "Εφαρμογή 2ης στρώσης στεγανωτικού", done: false },
-            { label: "Δοκιμή πλημμυρισμού (Flood Test) 48 ωρών", done: false },
-            { label: "Υπογραφή / Παραλαβή από Επιβλέποντα", done: false }
-          ]
-        },
-        {
-          id: "pr2",
-          projectId: "p4",
-          zone: "METALLIKA",
-          title: "Μεταλλικός Σκελετός — Πρωτόκολλο Βάσεων & Κολλήσεων",
-          inspector: "Υπεύθυνος Μεταλλικών",
-          date: "2026-12-01",
-          steps: [
-            { label: "Έλεγχος διαστάσεων & στάθμης αγκυρίων βάσης", done: true },
-            { label: "Πιστοποιητικά ποιότητας χάλυβα & διατομών", done: true },
-            { label: "Έλεγχος συγκολλήσεων & συνδέσεων", done: false },
-            { label: "Αμμοβολή / Καθαρισμός & αστάρωμα", done: false },
-            { label: "Τελική παραλαβή φάσης", done: false }
+            { label: "Εφαρμογή 1ης & 2ης στρώσης στεγανωτικού", done: false },
+            { label: "Δοκιμή πλημμυρισμού (Flood Test) 48 ωρών", done: false }
           ]
         }
       ],
       docs: [
-        { id: "d1", projectId: "p1", zone: "SUMMER", type: "Σύμβαση", title: "Συμφωνητικό & Παράρτημα 5 Χρονοδιάγραμμα", ref: "3200_261112_GRA", url: "" },
-        { id: "d2", projectId: "p1", zone: "GRAND", type: "TDS / Προδιαγραφή", title: "Τεχνικό Φυλλάδιο Συστήματος Στεγάνωσης Δώματος", ref: "TDS-WP-01", url: "" },
-        { id: "d3", projectId: "p4", zone: "METALLIKA", type: "Σχέδιο", title: "Σχέδιο Κοπής & Αγκυρώσεων Μεταλλικού Σκελετού", ref: "DWG-STL-04", url: "" }
+        { id: "d1", projectId: "p1", zone: "SUMMER", type: "Σύμβαση", title: "Συμφωνητικό & Παράρτημα 5 Χρονοδιάγραμμα", ref: "3200_261112_GRA" },
+        { id: "d2", projectId: "p4", zone: "METALLIKA", type: "Σχέδιο", title: "Σχέδιο Κοπής & Αγκυρώσεων Μεταλλικού Σκελετού", ref: "DWG-STL-04" }
       ],
       diary: [
-        {
-          id: "lg1",
-          date: "2026-12-02",
-          projectId: "p1",
-          zone: "SUMMER",
-          note: "Συνέχιση εργασιών στους Εξώστες SUMMER. Ο Νίκος Κ. ξεκίνησε στο Έργο 1 και αναμένεται μετακίνηση στο Έργο 2 το μεσημέρι."
-        }
+        { id: "lg1", date: "2026-12-02", projectId: "p1", zone: "SUMMER", note: "Εκκίνηση βάρδιας v8 με σύνδεση Username/Password ανά ρόλο." }
       ]
     };
+
+    // PWA Manifest Injection
+    (function setupPwaManifest() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f172a"/><rect x="24" y="24" width="144" height="144" rx="24" fill="#0284c7"/><text x="96" y="114" font-family="Arial, sans-serif" font-size="64" font-weight="bold" fill="#ffffff" text-anchor="middle">EP</text></svg>`;
+        const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
+        const manifest = {
+          name: "Εργοτάξιο Pro",
+          short_name: "Εργοτάξιο Pro",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#0f172a",
+          theme_color: "#0f172a",
+          icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const mLink = document.createElement("link");
+        mLink.rel = "manifest";
+        mLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(mLink);
+
+        const aLink = document.createElement("link");
+        aLink.rel = "apple-touch-icon";
+        aLink.href = iconUrl;
+        document.head.appendChild(aLink);
+      } catch (e) {}
+    })();
 
     function loadSupabaseConfig() {
       try {
         const raw = localStorage.getItem(SUPABASE_CONFIG_KEY);
-        return raw ? { ...DEFAULT_SUPABASE_CFG, ...JSON.parse(raw) } : { ...DEFAULT_SUPABASE_CFG };
+        const saved = raw ? JSON.parse(raw) : {};
+        return {
+          enabled: saved.enabled ?? EMBEDDED_SUPABASE.enabled,
+          url: (saved.url || EMBEDDED_SUPABASE.url || "").trim(),
+          anonKey: (saved.anonKey || EMBEDDED_SUPABASE.anonKey || "").trim(),
+          workspaceId: (saved.workspaceId || EMBEDDED_SUPABASE.workspaceId || "ErgotPro-main").trim()
+        };
       } catch (e) {
-        return { ...DEFAULT_SUPABASE_CFG };
+        return { ...EMBEDDED_SUPABASE };
       }
     }
 
@@ -876,38 +723,13 @@
     }
 
     let sbConfig = loadSupabaseConfig();
-    let cloudStatusText = "Τοπική μνήμη (Local)";
-
-    async function sbRequest(method, bodyObj = null) {
-      if (!sbConfig.url || !sbConfig.anonKey) {
-        throw new Error("Λείπει το Project URL ή το anon key της Supabase.");
-      }
-      const baseUrl = sbConfig.url.replace(/\/+$/, "");
-      const endpoint = `${baseUrl}/rest/v1/ergotaxio_state?workspace_id=eq.${encodeURIComponent(sbConfig.workspaceId || "bidos-main")}`;
-      const headers = {
-        "apikey": sbConfig.anonKey,
-        "Authorization": `Bearer ${sbConfig.anonKey}`,
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      };
-      if (method === "POST" || method === "PATCH") {
-        headers["Prefer"] = "resolution=merge-duplicates,return=representation";
-      }
-      const opts = { method, headers };
-      if (bodyObj !== null) opts.body = JSON.stringify(bodyObj);
-      const res = await fetch(endpoint, opts);
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`HTTP ${res.status}: ${errText}`);
-      }
-      return res.json();
-    }
+    let cloudStatusText = sbConfig.anonKey ? "🟢 Έτοιμο για Supabase" : "🟡 Τοπική μνήμη (Βάλτε anon/publishable key)";
 
     async function pushStateToSupabase(showToast = false) {
-      if (!sbConfig.enabled) return;
+      if (!sbConfig.enabled || !sbConfig.url || !sbConfig.anonKey) return;
       try {
         const cleanUrl = sbConfig.url.replace(/\/+$/, "");
-        const wsId = sbConfig.workspaceId || "bidos-main";
+        const wsId = sbConfig.workspaceId || "ErgotPro-main";
         const res = await fetch(`${cleanUrl}/rest/v1/ergotaxio_state?on_conflict=workspace_id`, {
           method: "POST",
           headers: {
@@ -922,80 +744,83 @@
             updated_at: new Date().toISOString()
           }])
         });
-        if (!res.ok) {
-          const txt = await res.text();
-          throw new Error(`HTTP ${res.status}: ${txt}`);
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
         cloudStatusText = "🟢 Συγχρονισμένο με Supabase";
-        if (showToast) alert("✅ Τα δεδομένα αποθηκεύτηκαν στη Supabase!");
+        if (showToast) alert("✅ Αποθηκεύτηκε στη Supabase!");
       } catch (err) {
-        cloudStatusText = "🟡 Εκκρεμεί συγχρονισμός (Offline/Έλεγχος)";
-        if (showToast) alert("⚠️ Σφάλμα αποστολής στη Supabase: " + err.message);
+        cloudStatusText = "🟡 Εκκρεμεί συγχρονισμός";
+        if (showToast) alert("⚠️ Σφάλμα αποστολής: " + err.message);
       }
     }
 
     async function pullStateFromSupabase(showToast = false) {
-      if (!sbConfig.enabled) return;
+      if (!sbConfig.enabled || !sbConfig.url || !sbConfig.anonKey) return;
       try {
-        const rows = await sbRequest("GET");
+        const cleanUrl = sbConfig.url.replace(/\/+$/, "");
+        const wsId = sbConfig.workspaceId || "ErgotPro-main";
+        const res = await fetch(`${cleanUrl}/rest/v1/ergotaxio_state?workspace_id=eq.${encodeURIComponent(wsId)}`, {
+          method: "GET",
+          headers: {
+            "apikey": sbConfig.anonKey,
+            "Authorization": `Bearer ${sbConfig.anonKey}`,
+            "Content-Type": "application/json"
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+        const rows = await res.json();
         if (Array.isArray(rows) && rows.length > 0 && rows[0].state_json) {
+          const prevSession = { ...state.session };
           const remote = rows[0].state_json;
           state = {
             ...safeClone(DEFAULT_STATE),
             ...remote,
-            foremanPermissions: { ...DEFAULT_STATE.foremanPermissions, ...(remote.foremanPermissions || {}) }
+            adminAccount: { ...DEFAULT_STATE.adminAccount, ...(remote.adminAccount || {}) },
+            foremanPermissions: { ...DEFAULT_STATE.foremanPermissions, ...(remote.foremanPermissions || {}) },
+            session: prevSession.loggedIn ? prevSession : (remote.session || safeClone(DEFAULT_STATE.session))
           };
-          ensureWorkersHavePin();
+          ensureCredentials();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           cloudStatusText = "🟢 Φορτώθηκε από Supabase";
           renderAll();
-          if (showToast) alert("✅ Τα δεδομένα φορτώθηκαν επιτυχώς από τη Supabase!");
+          if (showToast) alert("✅ Φορτώθηκαν τα δεδομένα από τη Supabase!");
         } else if (showToast) {
-          alert("ℹ️ Δεν βρέθηκε αποθηκευμένη κατάσταση ακόμη στη Supabase για αυτό το workspace. Πατήστε «Αποστολή Τωρινών στη Βάση».");
+          alert("ℹ️ Δεν βρέθηκε αποθηκευμένη κατάσταση ακόμη στη βάση.");
         }
       } catch (err) {
         cloudStatusText = "🔴 Σφάλμα σύνδεσης Supabase";
-        if (showToast) alert("❌ Σφάλμα σύνδεσης με Supabase: " + err.message);
+        if (showToast) alert("❌ Σφάλμα Supabase: " + err.message);
       }
     }
 
     function saveSupabaseSettingsFromUI() {
       const urlVal = (document.getElementById("sbUrlInput")?.value || "").trim();
       const keyVal = (document.getElementById("sbKeyInput")?.value || "").trim();
-      const wsVal = (document.getElementById("sbWsInput")?.value || "bidos-main").trim() || "bidos-main";
+      const wsVal = (document.getElementById("sbWsInput")?.value || "ErgotPro-main").trim() || "ErgotPro-main";
       const enabledVal = Boolean(document.getElementById("sbEnabledCheckbox")?.checked);
-
-      sbConfig = {
-        enabled: enabledVal,
-        url: urlVal,
-        anonKey: keyVal,
-        workspaceId: wsVal
-      };
+      sbConfig = { enabled: enabledVal, url: urlVal, anonKey: keyVal, workspaceId: wsVal };
       saveSupabaseConfig(sbConfig);
-      if (sbConfig.enabled) {
+      if (sbConfig.enabled && sbConfig.anonKey) {
         pullStateFromSupabase(true);
       } else {
-        cloudStatusText = "Τοπική μνήμη (Local)";
+        cloudStatusText = sbConfig.anonKey ? "Ανενεργό" : "🟡 Λείπει το anon/publishable key";
         renderAll();
-        alert("Αποθηκεύτηκαν οι ρυθμίσεις (Online σύνδεση ανενεργή).");
       }
     }
 
     function safeClone(obj) {
-      if (typeof structuredClone === "function") return structuredClone(obj);
-      return JSON.parse(JSON.stringify(obj));
+      return typeof structuredClone === "function" ? structuredClone(obj) : JSON.parse(JSON.stringify(obj));
     }
 
-    function ensureWorkersHavePin() {
-      if (!Array.isArray(state.workers)) state.workers = [];
-      state.workers.forEach((w, idx) => {
-        if (!w.pin) {
-          w.pin = String(1001 + idx).padStart(4, "0");
-        }
+    function ensureCredentials() {
+      if (!state.adminAccount) state.adminAccount = safeClone(DEFAULT_STATE.adminAccount);
+      (state.foremen || []).forEach((f, idx) => {
+        if (!f.username) f.username = `foreman${idx + 1}`;
+        if (!f.password) f.password = String(101 + idx);
       });
-      if (!Array.isArray(state.unlockedWorkerIds)) {
-        state.unlockedWorkerIds = [];
-      }
+      (state.workers || []).forEach((w, idx) => {
+        if (!w.username) w.username = `worker${idx + 1}`;
+        if (!w.password) w.password = String(201 + idx);
+      });
     }
 
     let state = loadState();
@@ -1005,63 +830,94 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          const s = safeClone(DEFAULT_STATE);
-          return s;
-        }
+        if (!raw) return safeClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
         const merged = {
           ...safeClone(DEFAULT_STATE),
           ...parsed,
+          session: { ...DEFAULT_STATE.session, ...(parsed.session || {}) },
+          adminAccount: { ...DEFAULT_STATE.adminAccount, ...(parsed.adminAccount || {}) },
           foremanPermissions: { ...DEFAULT_STATE.foremanPermissions, ...(parsed.foremanPermissions || {}) }
         };
-        if (!Array.isArray(merged.unlockedWorkerIds)) merged.unlockedWorkerIds = [];
-        merged.pinErrorMsg = "";
+        merged.loginErrorMsg = "";
         return merged;
       } catch (e) {
         return safeClone(DEFAULT_STATE);
       }
     }
 
-    ensureWorkersHavePin();
+    ensureCredentials();
 
     function saveState() {
       try {
-        const toSave = { ...state, pinErrorMsg: "" };
+        const toSave = { ...state, loginErrorMsg: "" };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-      } catch (e) {
-        console.warn("Αποτυχία αποθήκευσης:", e);
-      }
-      if (sbConfig && sbConfig.enabled) {
+      } catch (e) {}
+      if (sbConfig && sbConfig.enabled && sbConfig.anonKey) {
         pushStateToSupabase(false);
       }
     }
 
-    function isWorkerUnlocked(workerId) {
-      if (state.currentRole === "admin") return true;
-      return Array.isArray(state.unlockedWorkerIds) && state.unlockedWorkerIds.includes(workerId);
-    }
+    function authenticateUser(usernameRaw, passwordRaw) {
+      const u = String(usernameRaw || "").trim().toLowerCase();
+      const p = String(passwordRaw || "").trim();
 
-    function verifyWorkerPin(workerId, enteredPin) {
-      const w = getWorker(workerId);
-      const cleanPin = String(enteredPin || "").trim();
-      if (cleanPin && cleanPin === String(w.pin || "").trim()) {
-        if (!state.unlockedWorkerIds.includes(workerId)) {
-          state.unlockedWorkerIds.push(workerId);
-        }
-        state.pinErrorMsg = "";
+      if (u === String(state.adminAccount.username).toLowerCase() && p === String(state.adminAccount.password)) {
+        state.session = {
+          loggedIn: true,
+          role: "admin",
+          userId: "admin",
+          username: state.adminAccount.username,
+          displayName: state.adminAccount.displayName || "Διαχειριστής"
+        };
+        state.activeTab = "dashboard";
+        state.loginErrorMsg = "";
         saveState();
         renderAll();
-        return true;
+        return;
       }
-      state.pinErrorMsg = "❌ Λάθος 4ψήφιο PIN. Δοκιμάστε ξανά.";
+
+      const fm = (state.foremen || []).find(x => String(x.username || "").toLowerCase() === u && String(x.password || "") === p);
+      if (fm) {
+        state.session = {
+          loggedIn: true,
+          role: "foreman",
+          userId: fm.id,
+          username: fm.username,
+          displayName: fm.name
+        };
+        const allowed = getAllowedTabsForRole();
+        state.activeTab = allowed.some(t => t.id === "qr_attendance") ? "qr_attendance" : (allowed[0]?.id || "dashboard");
+        state.loginErrorMsg = "";
+        saveState();
+        renderAll();
+        return;
+      }
+
+      const wk = (state.workers || []).find(x => String(x.username || "").toLowerCase() === u && String(x.password || "") === p);
+      if (wk) {
+        state.session = {
+          loggedIn: true,
+          role: "worker",
+          userId: wk.id,
+          username: wk.username,
+          displayName: wk.name
+        };
+        state.activeTab = "my_card";
+        state.loginErrorMsg = "";
+        saveState();
+        renderAll();
+        return;
+      }
+
+      state.loginErrorMsg = "❌ Λάθος Username ή Password. Ελέγξτε τα στοιχεία σας.";
       renderAll();
-      return false;
     }
 
-    function lockCurrentWorker() {
-      state.unlockedWorkerIds = state.unlockedWorkerIds.filter(id => id !== state.currentWorkerId);
-      state.pinErrorMsg = "";
+    function logoutUser() {
+      stopScanner();
+      state.session = safeClone(DEFAULT_STATE.session);
+      state.loginErrorMsg = "";
       saveState();
       renderAll();
     }
@@ -1074,14 +930,10 @@
     }
 
     function getAllowedTabsForRole() {
-      if (state.currentRole === "worker") {
-        return ALL_TABS.filter(t => t.id === "my_card");
-      }
-      if (state.currentRole === "foreman") {
-        return ALL_TABS.filter(t => {
-          if (t.id === "my_card" || t.id === "roles_settings") return false;
-          return !!state.foremanPermissions[t.id];
-        });
+      const role = state.session.role;
+      if (role === "worker") return ALL_TABS.filter(t => t.id === "my_card");
+      if (role === "foreman") {
+        return ALL_TABS.filter(t => t.id !== "my_card" && t.id !== "roles_settings" && !!state.foremanPermissions[t.id]);
       }
       return ALL_TABS.filter(t => t.id !== "my_card");
     }
@@ -1127,7 +979,6 @@
       const grid = 21;
       const cell = size / grid;
       let rects = "";
-
       function isFinder(r, c) {
         const inTL = r < 7 && c < 7;
         const inTR = r < 7 && c >= grid - 7;
@@ -1139,7 +990,6 @@
         if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
         return false;
       }
-
       let seed = hash >>> 0;
       for (let r = 0; r < grid; r++) {
         for (let c = 0; c < grid; c++) {
@@ -1150,9 +1000,7 @@
             seed = (seed * 1664525 + 1013904223) >>> 0;
             on = ((seed >>> 24) & 1) === 1;
           }
-          if (on) {
-            rects += `<rect x="${(c * cell).toFixed(2)}" y="${(r * cell).toFixed(2)}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}" fill="#0f172a"/>`;
-          }
+          if (on) rects += `<rect x="${(c * cell).toFixed(2)}" y="${(r * cell).toFixed(2)}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}" fill="#0f172a"/>`;
         }
       }
       return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
@@ -1167,11 +1015,6 @@
       return { key: "active", label: "Σε Εξέλιξη", badgeClass: "badge-blue", rowClass: "" };
     }
 
-    function getProjectName(id) {
-      const p = state.projects.find(x => x.id === id);
-      return p ? p.name : "Άγνωστο Έργο";
-    }
-
     function getProjectShortName(id) {
       if (!id) return "-";
       const p = state.projects.find(x => x.id === id);
@@ -1183,18 +1026,13 @@
     }
 
     function getCurrentForeman() {
-      return state.foremen.find(f => f.id === state.currentForemanId) || state.foremen[0];
+      return state.foremen.find(f => f.id === state.session.userId) || state.foremen[0];
     }
 
     function getCurrentActorLabel() {
-      if (state.currentRole === "foreman") {
-        return getCurrentForeman().name;
-      }
-      if (state.currentRole === "worker") {
-        const w = getWorker(state.currentWorkerId);
-        return `Αυτοσκανάρισμα QR (${w.name})`;
-      }
-      return "Διαχειριστής";
+      if (state.session.role === "foreman") return getCurrentForeman().name;
+      if (state.session.role === "worker") return `Αυτοσκανάρισμα QR (${getWorker(state.session.userId).name})`;
+      return state.session.displayName || "Διαχειριστής";
     }
 
     function isTransferredShift(log) {
@@ -1223,156 +1061,175 @@
       return state.zoneFilter === "ALL" || zone === state.zoneFilter;
     }
 
-    function renderTopControls() {
-      const roleSel = document.getElementById("roleSelect");
-      roleSel.value = state.currentRole;
-      roleSel.onchange = (e) => {
-        stopScanner();
-        state.currentRole = e.target.value;
-        state.pinErrorMsg = "";
-        const allowed = getAllowedTabsForRole();
-        if (!allowed.some(t => t.id === state.activeTab)) {
-          state.activeTab = allowed[0]?.id || "dashboard";
-        }
-        saveState();
-        renderAll();
-      };
-
-      const fmSel = document.getElementById("foremanProfileSelect");
-      if (state.currentRole === "foreman") {
-        fmSel.style.display = "inline-block";
-        fmSel.innerHTML = state.foremen.map(f => `<option value="${f.id}" ${state.currentForemanId === f.id ? "selected" : ""}>👷‍♂️ ${escapeHtml(f.name)}</option>`).join("");
-        fmSel.onchange = (e) => {
-          stopScanner();
-          state.currentForemanId = e.target.value;
-          saveState();
-          renderAll();
-        };
-      } else {
-        fmSel.style.display = "none";
+    function renderAll() {
+      const root = document.getElementById("root");
+      if (!state.session.loggedIn) {
+        root.innerHTML = renderLoginScreen();
+        return;
       }
 
-      const wkSel = document.getElementById("workerProfileSelect");
-      if (state.currentRole === "worker") {
-        wkSel.style.display = "inline-block";
-        wkSel.innerHTML = state.workers.map(w => `<option value="${w.id}" ${state.currentWorkerId === w.id ? "selected" : ""}>👤 ${escapeHtml(w.name)} (${escapeHtml(w.code)})</option>`).join("");
-        wkSel.onchange = (e) => {
-          stopScanner();
-          state.currentWorkerId = e.target.value;
-          state.pinErrorMsg = "";
-          saveState();
-          renderAll();
-        };
-      } else {
-        wkSel.style.display = "none";
-      }
-
-      const sel = document.getElementById("projectSelect");
-      sel.style.display = state.currentRole === "worker" ? "none" : "inline-block";
-      sel.innerHTML = `<option value="all">🏗️ Όλα τα Έργα (${state.projects.length})</option>` +
-        state.projects.map(p => `<option value="${p.id}" ${state.selectedProjectId === p.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("");
-      sel.onchange = (e) => {
-        state.selectedProjectId = e.target.value;
-        saveState();
-        renderAll();
-      };
-
-      const wSel = document.getElementById("weatherSelect");
-      wSel.value = state.weather;
-      wSel.onchange = (e) => {
-        state.weather = e.target.value;
-        saveState();
-        renderAlerts();
-      };
-
-      document.getElementById("btnReport").style.display = state.currentRole === "worker" ? "none" : "inline-flex";
-      document.getElementById("btnBackup").style.display = state.currentRole === "admin" ? "inline-flex" : "none";
-      document.getElementById("btnImport").style.display = state.currentRole === "admin" ? "inline-flex" : "none";
-
+      const role = state.session.role;
+      const roleBadge = role === "admin" ? "👑 Διαχειριστής" : (role === "foreman" ? "👷‍♂️ Εργοδηγός" : "🪪 Εργαζόμενος");
       const allowedTabs = getAllowedTabsForRole();
       if (!allowedTabs.some(t => t.id === state.activeTab)) {
         state.activeTab = allowedTabs[0]?.id || "dashboard";
       }
 
-      const navList = document.getElementById("navList");
-      navList.innerHTML = allowedTabs.map(t => `
-        <button class="nav-btn ${state.activeTab === t.id ? "active" : ""}" data-tab="${t.id}" onclick="switchTab('${t.id}')">${t.label}</button>
-      `).join("");
-    }
+      root.innerHTML = `
+        <header class="topbar">
+          <div class="topbar-inner">
+            <div class="brand">
+              <div class="brand-badge">EP v8</div>
+              <div>
+                <h1>ΕΡΓΟΤΑΞΙΟ PRO</h1>
+                <span>${escapeHtml(state.session.displayName)} (${escapeHtml(state.session.username)})</span>
+              </div>
+            </div>
 
-    function renderAlerts() {
-      const banner = document.getElementById("alertsBanner");
-      const alerts = [];
+            <div class="topbar-controls no-print">
+              <span class="user-chip">${roleBadge}</span>
 
-      if (state.weather === "rain") {
-        alerts.push({ type: "alert-danger", text: "🌧️ ΚΑΝΟΝΑΣ ΚΑΙΡΟΥ (ΒΡΟΧΗ): Απαγορεύεται η εφαρμογή υγρομονώσεων/ασφαλτόπανων σε εξωτερικούς χώρους και οι εργασίες με γερανό/ύψος." });
-      } else if (state.weather === "humidity") {
-        alerts.push({ type: "alert-warning", text: "💧 ΚΑΝΟΝΑΣ ΚΑΙΡΟΥ (ΥΓΡΑΣΙΑ/ΔΡΟΣΙΑ): Ελέγξτε την υγρασία υποστρώματος πριν την εφαρμογή πολυουρεθάνης/ασταριού." });
-      } else if (state.weather === "wind") {
-        alerts.push({ type: "alert-warning", text: "💨 ΚΑΝΟΝΑΣ ΚΑΙΡΟΥ (ΙΣΧΥΡΟΣ ΑΝΕΜΟΣ): Προσοχή σε ανύψωση φορτίων μεταλλικών κατασκευών και φύλλων μόνωσης." });
-      }
+              ${role !== "worker" ? `
+                <select id="projectSelect" title="Επιλογή Έργου" onchange="onProjectChange(this.value)">
+                  <option value="all">🏗️ Όλα τα Έργα (${state.projects.length})</option>
+                  ${state.projects.map(p => `<option value="${p.id}" ${state.selectedProjectId === p.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
+                </select>
+              ` : ""}
 
-      if (state.currentRole === "foreman") {
-        const fm = getCurrentForeman();
-        alerts.push({ type: "alert-info", text: `👷‍♂️ Ενεργός Εργοδηγός: ${fm.name} — Μπορείτε να κάνετε Check-Out σε εργαζόμενο που έκανε Check-In σε άλλο εργοτάξιο/εργοδηγό νωρίτερα σήμερα.` });
-      } else if (state.currentRole === "worker") {
-        const w = getWorker(state.currentWorkerId);
-        alerts.push({ type: "alert-info", text: `🪪 Προφίλ Εργαζομένου (${w.name} • ${w.code}): Η καρτέλα προστατεύεται με 4ψήφιο PIN ώστε να βλέπετε μόνο τα δικά σας στοιχεία και QR.` });
-      } else {
-        const openShifts = state.qrLogs.filter(l => l.date === state.attendanceDate && !l.checkOut);
-        if (openShifts.length > 0) {
-          alerts.push({ type: "alert-info", text: `🔄 Ανοιχτές βάρδιες (${openShifts.length}) για ${formatDateGR(state.attendanceDate)}: Αν κάποιος εργαζόμενος μετακινηθεί σε άλλο εργοτάξιο, το επόμενο σκανάρισμα θα καταγραφεί αυτόματα ως Check-Out στο νέο έργο.` });
-        }
-      }
+              <select id="weatherSelect" title="Καιρικές Συνθήκες" onchange="onWeatherChange(this.value)">
+                <option value="clear" ${state.weather === "clear" ? "selected" : ""}>☀️ Αίθριος</option>
+                <option value="humidity" ${state.weather === "humidity" ? "selected" : ""}>💧 Υγρασία</option>
+                <option value="rain" ${state.weather === "rain" ? "selected" : ""}>🌧️ Βροχή</option>
+                <option value="wind" ${state.weather === "wind" ? "selected" : ""}>💨 Άνεμος</option>
+              </select>
 
-      banner.innerHTML = alerts.map(a => `<div class="alert-box ${a.type}"><span>${escapeHtml(a.text)}</span></div>`).join("");
-    }
+              ${role !== "worker" ? `<button class="btn btn-primary btn-sm" onclick="openReportModal()">📲 Αναφορά</button>` : ""}
+              ${role === "admin" ? `
+                <button class="btn btn-dark btn-sm" onclick="exportBackup()">💾 Backup</button>
+                <button class="btn btn-dark btn-sm" onclick="document.getElementById('importFileInput').click()">📂 Εισαγωγή</button>
+                <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importBackup(event)" />
+              ` : ""}
+              <button class="btn btn-danger btn-sm" onclick="logoutUser()">🚪 Έξοδος</button>
+            </div>
+          </div>
+        </header>
 
-    function renderZoneFilterBar() {
-      return `
-        <div class="filter-pills">
-          ${ZONE_OPTIONS.map(z => `
-            <button class="pill ${state.zoneFilter === z ? "active" : ""}" onclick="setZoneFilter('${z}')">
-              ${z === "ALL" ? "Όλες οι Ζώνες" : z}
-            </button>
-          `).join("")}
+        <div class="weather-banner" id="alertsBanner">${buildAlertsHtml()}</div>
+
+        <div class="app-shell">
+          <aside class="sidebar no-print">
+            <nav class="nav-list">
+              ${allowedTabs.map(t => `
+                <button class="nav-btn ${state.activeTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">${t.label}</button>
+              `).join("")}
+            </nav>
+            <div class="sidebar-meta">
+              <div><strong>Ημερομηνία:</strong> ${formatDateGR(TODAY_ISO)}</div>
+              <div><strong>Workspace:</strong> ${escapeHtml(sbConfig.workspaceId || "ErgotPro-main")}</div>
+              <div style="margin-top:4px;">${escapeHtml(cloudStatusText)}</div>
+            </div>
+          </aside>
+
+          <main class="main-content">${buildMainViewHtml()}</main>
         </div>
       `;
     }
 
-    function setZoneFilter(z) { state.zoneFilter = z; saveState(); renderAll(); }
-    function switchTab(tab) { stopScanner(); state.activeTab = tab; saveState(); renderTopControls(); renderMainView(); }
-    function renderAll() { renderTopControls(); renderAlerts(); renderMainView(); }
+    function renderLoginScreen() {
+      return `
+        <div class="login-screen">
+          <div class="login-card">
+            <div class="login-brand">
+              <div class="brand-badge">EP v8</div>
+              <div>
+                <h2 style="font-size:18px; font-weight:800;">ΕΡΓΟΤΑΞΙΟ PRO</h2>
+                <span style="font-size:12px; color:var(--text-muted);">Σύνδεση με Username & Password ανά Ρόλο</span>
+              </div>
+            </div>
 
-    function renderMainView() {
-      const main = document.getElementById("mainView");
+            <form onsubmit="handleLoginSubmit(event)">
+              <div class="form-group" style="margin-bottom:12px;">
+                <label for="loginUsername">Όνομα Χρήστη (Username)</label>
+                <input type="text" id="loginUsername" placeholder="π.χ. admin ή giorgos ή nikos" autocomplete="username" required />
+              </div>
+
+              <div class="form-group" style="margin-bottom:14px;">
+                <label for="loginPassword">Κωδικός Πρόσβασης (Password)</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required />
+              </div>
+
+              ${state.loginErrorMsg ? `<div style="color:var(--danger); font-size:12.5px; font-weight:700; margin-bottom:12px;">${escapeHtml(state.loginErrorMsg)}</div>` : ""}
+
+              <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">🔐 Είσοδος στην Εφαρμογή</button>
+            </form>
+
+            <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); font-size:11.5px; color:var(--text-muted);">
+              <div><strong>Διαχειριστής:</strong> <code>${escapeHtml(state.adminAccount.username)}</code> / <code>${escapeHtml(state.adminAccount.password)}</code></div>
+              <div><strong>Εργοδηγοί:</strong> <code>giorgos</code>, <code>christos</code>, <code>stefanos</code></div>
+              <div><strong>Εργαζόμενοι:</strong> <code>nikos</code>, <code>dimitris</code>, <code>kostas</code>, <code>antonis</code></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const u = document.getElementById("loginUsername")?.value || "";
+      const p = document.getElementById("loginPassword")?.value || "";
+      authenticateUser(u, p);
+    }
+
+    function onProjectChange(val) { state.selectedProjectId = val; saveState(); renderAll(); }
+    function onWeatherChange(val) { state.weather = val; saveState(); renderAll(); }
+    function switchTab(tab) { stopScanner(); state.activeTab = tab; saveState(); renderAll(); }
+    function setZoneFilter(z) { state.zoneFilter = z; saveState(); renderAll(); }
+
+    function renderZoneFilterBar() {
+      return `
+        <div class="filter-pills">
+          ${ZONE_OPTIONS.map(z => `<button class="pill ${state.zoneFilter === z ? "active" : ""}" onclick="setZoneFilter('${z}')">${z === "ALL" ? "Όλες οι Ζώνες" : z}</button>`).join("")}
+        </div>
+      `;
+    }
+
+    function buildAlertsHtml() {
+      const alerts = [];
+      if (state.weather === "rain") alerts.push({ type: "alert-danger", text: "🌧️ ΒΡΟΧΗ: Προσοχή σε εξωτερικές στεγανοποιήσεις και εργασίες ύψους." });
+      else if (state.weather === "humidity") alerts.push({ type: "alert-warning", text: "💧 ΥΓΡΑΣΙΑ: Ελέγξτε την υγρασία υποστρώματος πριν την εφαρμογή." });
+      else if (state.weather === "wind") alerts.push({ type: "alert-warning", text: "💨 ΙΣΧΥΡΟΣ ΑΝΕΜΟΣ: Προσοχή σε ανυψώσεις & μεταλλικά στοιχεία." });
+
+      if (state.session.role === "foreman") {
+        alerts.push({ type: "alert-info", text: `👷‍♂️ Συνδεδεμένος ως Εργοδηγός (${state.session.displayName}).` });
+      }
+      return alerts.map(a => `<div class="alert-box ${a.type}"><span>${escapeHtml(a.text)}</span></div>`).join("");
+    }
+
+    function buildMainViewHtml() {
       switch (state.activeTab) {
-        case "dashboard": main.innerHTML = viewDashboard(); break;
-        case "qr_attendance": main.innerHTML = viewQrAttendance(); break;
-        case "my_card": main.innerHTML = viewEmployeeMyCard(); break;
-        case "schedule": main.innerHTML = viewSchedule(); break;
-        case "tasks": main.innerHTML = viewTasks(); break;
-        case "billing": main.innerHTML = viewBilling(); break;
-        case "extras": main.innerHTML = viewExtras(); break;
-        case "protocols": main.innerHTML = viewProtocols(); break;
-        case "docs": main.innerHTML = viewDocs(); break;
-        case "diary": main.innerHTML = viewDiary(); break;
-        case "roles_settings": main.innerHTML = viewRolesSettings(); break;
-        default: main.innerHTML = viewDashboard();
+        case "dashboard": return viewDashboard();
+        case "qr_attendance": return viewQrAttendance();
+        case "my_card": return viewEmployeeMyCard();
+        case "schedule": return viewSchedule();
+        case "tasks": return viewTasks();
+        case "billing": return viewBilling();
+        case "extras": return viewExtras();
+        case "protocols": return viewProtocols();
+        case "docs": return viewDocs();
+        case "diary": return viewDiary();
+        case "roles_settings": return viewRolesSettings();
+        default: return viewDashboard();
       }
     }
 
-    /* ================= 1. QR ATTENDANCE & CROSS-SITE TRANSFERS ================= */
+    /* ================= QR & TRANSFERS ================= */
     function viewQrAttendance() {
-      const isAdmin = state.currentRole === "admin";
+      const isAdmin = state.session.role === "admin";
       const canScan = isAdmin || state.foremanPermissions.canScanWorkers;
       const dateKey = state.attendanceDate || TODAY_ISO;
-
       const dayLogs = state.qrLogs.filter(l => l.date === dateKey && logMatchesProjectFilter(l) && logMatchesZoneFilter(l));
       const allFilteredLogs = state.qrLogs.filter(l => logMatchesProjectFilter(l) && logMatchesZoneFilter(l));
-
       const transferredCount = dayLogs.filter(isTransferredShift).length;
-      const totalDayRegular = dayLogs.reduce((s, l) => s + Number(l.regularHours || 0), 0);
       const totalDayOvertime = dayLogs.reduce((s, l) => s + Number(l.overtimeHours || 0), 0);
 
       let totalDayLaborCost = 0;
@@ -1384,7 +1241,7 @@
         totalDayLaborCost += (reg / STANDARD_HOURS) * Number(w.dailyWage || 0) + ot * Number(w.hourlyRate || 0);
       });
 
-      const defaultScannerProj = state.currentRole === "foreman"
+      const defaultScannerProj = state.session.role === "foreman"
         ? getCurrentForeman().defaultProject
         : (state.selectedProjectId !== "all" ? state.selectedProjectId : "p1");
 
@@ -1393,86 +1250,56 @@
           <div class="card-header">
             <div>
               <div class="card-title">🪪 Κάρτα Εργασίας QR, Μετακινήσεις Εργοταξίων & Υπερωρίες</div>
-              <div class="card-subtitle">Ενιαία ημερήσια βάρδια: Check-In σε Έργο/Εργοδηγό Α και Check-Out σε Έργο/Εργοδηγό Β χωρίς διπλοεγγραφές</div>
+              <div class="card-subtitle">Ενιαία ημερήσια βάρδια με Check-In / Check-Out ακόμη και σε διαφορετικό εργοτάξιο</div>
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-              <label style="font-size:12.5px; font-weight:700;">Ημερομηνία:</label>
-              <input type="date" value="${dateKey}" onchange="changeAttendanceDate(this.value)" />
-            </div>
+            <input type="date" value="${dateKey}" onchange="changeAttendanceDate(this.value)" />
           </div>
 
           <div style="margin-bottom:14px;">${renderZoneFilterBar()}</div>
 
           <div class="kpi-grid">
-            <div class="kpi-card">
-              <div class="kpi-label">Παρουσίες Ημέρας (${formatDateGR(dateKey)})</div>
-              <div class="kpi-value">${dayLogs.length} / ${state.workers.length}</div>
-              <div class="kpi-sub">Ενιαίες βάρδιες QR</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Μετακινήσεις Εργοταξίων</div>
-              <div class="kpi-value" style="color:var(--purple);">${transferredCount}</div>
-              <div class="kpi-sub">Άλλο έργο/εργοδηγός εξόδου</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Υπερωρίες Ημέρας</div>
-              <div class="kpi-value" style="color:var(--warning);">${totalDayOvertime.toFixed(1)} ώρ.</div>
-              <div class="kpi-sub">Κανονικές: ${totalDayRegular.toFixed(1)} ώρ.</div>
-            </div>
-            ${isAdmin ? `
-              <div class="kpi-card">
-                <div class="kpi-label">Εκτιμώμενο Κόστος Ημέρας</div>
-                <div class="kpi-value">${formatEuro(totalDayLaborCost)}</div>
-                <div class="kpi-sub">(€/8ωρο × ώρες/8) + (€/ώρα υπερ. × ώρες)</div>
-              </div>
-            ` : ""}
+            <div class="kpi-card"><div class="kpi-label">Παρουσίες Ημέρας</div><div class="kpi-value">${dayLogs.length} / ${state.workers.length}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Μετακινήσεις</div><div class="kpi-value" style="color:var(--purple);">${transferredCount}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Υπερωρίες</div><div class="kpi-value" style="color:var(--warning);">${totalDayOvertime.toFixed(1)} ώρ.</div></div>
+            ${isAdmin ? `<div class="kpi-card"><div class="kpi-label">Κόστος Ημέρας</div><div class="kpi-value">${formatEuro(totalDayLaborCost)}</div></div>` : ""}
           </div>
 
           ${canScan ? `
             <div class="scanner-box">
-              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-                <div>
-                  <strong style="font-size:14px;">📷 Σταθμός Σκαναρίσματος QR (${escapeHtml(getCurrentActorLabel())})</strong>
-                  <div class="card-subtitle">Αν ο εργαζόμενος έχει ήδη ανοιχτό Check-In σήμερα (ακόμη και σε άλλο εργοτάξιο), το σύστημα κλείνει αυτόματα τη βάρδια με Check-Out εδώ.</div>
-                </div>
-                <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                  <button class="btn btn-primary btn-sm" onclick="startCameraScanner()">📷 Άνοιγμα Κάμερας QR</button>
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                <strong>📷 Σταθμός Σκαναρίσματος QR (${escapeHtml(getCurrentActorLabel())})</strong>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-primary btn-sm" onclick="startCameraScanner()">📷 Κάμερα QR</button>
                   <button class="btn btn-light btn-sm" onclick="stopScanner()">⏹️ Διακοπή</button>
                 </div>
               </div>
-
               <video id="qrVideo" playsinline autoplay muted></video>
-              <div id="scannerStatus" style="font-size:12.5px; color:#0369a1; margin-top:6px; font-weight:600;"></div>
-
-              <div class="form-grid" style="margin-top:12px; margin-bottom:0;">
+              <div id="scannerStatus" style="font-size:12px; color:#0369a1; margin-top:6px; font-weight:600;"></div>
+              <div class="form-grid" style="margin-top:10px; margin-bottom:0;">
                 <div class="form-group">
                   <label>Εργαζόμενος</label>
                   <select id="scanWorkerId">
-                    ${state.workers.map(w => {
-                      const open = state.qrLogs.find(l => l.date === dateKey && l.workerId === w.id && !l.checkOut);
-                      const tag = open ? ` [Ανοιχτό από ${open.checkIn} @ ${getProjectShortName(open.checkInProjectId)}]` : "";
-                      return `<option value="${w.id}">${escapeHtml(w.code)} — ${escapeHtml(w.name)}${escapeHtml(tag)}</option>`;
-                    }).join("")}
+                    ${state.workers.map(w => `<option value="${w.id}">${escapeHtml(w.code)} — ${escapeHtml(w.name)}</option>`).join("")}
                   </select>
                 </div>
                 <div class="form-group">
-                  <label>Τρέχον Εργοτάξιο (Εισόδου ή Εξόδου)</label>
+                  <label>Εργοτάξιο</label>
                   <select id="scanProjectId">
                     ${state.projects.map(p => `<option value="${p.id}" ${defaultScannerProj === p.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
                   </select>
                 </div>
                 <div class="form-group">
-                  <label>Ζώνη Εργασίας</label>
+                  <label>Ζώνη</label>
                   <select id="scanZone">
                     ${ZONE_OPTIONS.filter(z => z !== "ALL").map(z => `<option value="${z}">${z}</option>`).join("")}
                   </select>
                 </div>
                 <div class="form-group">
-                  <label>Ώρα Χτυπήματος</label>
+                  <label>Ώρα</label>
                   <input type="time" id="scanTime" value="${getCurrentTimeHHMM()}" />
                 </div>
                 <div class="form-group" style="justify-content:flex-end;">
-                  <button type="button" id="manualPunchBtn" class="btn btn-success" onclick="manualPunchAction()">✅ Χτύπημα Κάρτας QR</button>
+                  <button type="button" class="btn btn-success" onclick="manualPunchAction()">✅ Χτύπημα Κάρτας QR</button>
                 </div>
               </div>
             </div>
@@ -1482,55 +1309,36 @@
             <table>
               <thead>
                 <tr>
-                  <th>Ημ/νία</th>
-                  <th>Εργαζόμενος</th>
-                  <th>Είσοδος (Έργο / Εργοδηγός)</th>
-                  <th>Έξοδος (Έργο / Εργοδηγός)</th>
-                  <th>Διαδρομή</th>
-                  <th>Σύνολο</th>
-                  <th>Υπερωρίες</th>
-                  ${isAdmin ? "<th>Ενέργεια</th>" : ""}
+                  <th>Ημ/νία</th><th>Εργαζόμενος</th><th>Είσοδος</th><th>Έξοδος</th><th>Διαδρομή</th><th>Σύνολο</th><th>Υπερωρίες</th>${isAdmin ? "<th>Ενέργεια</th>" : ""}
                 </tr>
               </thead>
               <tbody>
-                ${dayLogs.length === 0 ? `<tr><td colspan="${isAdmin ? 8 : 7}" style="text-align:center; color:var(--text-muted);">Δεν υπάρχουν καταγραφές QR για αυτή την ημερομηνία.</td></tr>` : ""}
+                ${dayLogs.length === 0 ? `<tr><td colspan="${isAdmin ? 8 : 7}" style="text-align:center; color:var(--text-muted);">Δεν υπάρχουν καταγραφές για αυτή την ημερομηνία.</td></tr>` : ""}
                 ${dayLogs.map(log => {
                   const w = getWorker(log.workerId);
                   const moved = isTransferredShift(log);
                   return `
                     <tr class="${moved ? "transfer-row" : ""}">
                       <td>${formatDateGR(log.date)}</td>
-                      <td>
-                        <span class="badge badge-gray">${escapeHtml(w.code)}</span>
-                        <div style="font-weight:700; margin-top:2px;">${escapeHtml(w.name)}</div>
-                      </td>
+                      <td><strong>${escapeHtml(w.name)}</strong> <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(w.code)}</div></td>
                       <td>
                         <div class="route-box">
                           <span><strong>${escapeHtml(log.checkIn)}</strong> • <span class="badge badge-blue">${escapeHtml(getProjectShortName(log.checkInProjectId))} (${escapeHtml(log.checkInZone)})</span></span>
-                          <span style="color:var(--text-muted); font-size:11px;">Από: ${escapeHtml(log.checkInBy || "-")}</span>
+                          <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(log.checkInBy || "")}</span>
                         </div>
                       </td>
                       <td>
                         ${log.checkOut ? `
                           <div class="route-box">
                             <span><strong>${escapeHtml(log.checkOut)}</strong> • <span class="badge ${moved ? "badge-purple" : "badge-green"}">${escapeHtml(getProjectShortName(log.checkOutProjectId))} (${escapeHtml(log.checkOutZone)})</span></span>
-                            <span style="color:var(--text-muted); font-size:11px;">Από: ${escapeHtml(log.checkOutBy || "-")}</span>
+                            <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(log.checkOutBy || "")}</span>
                           </div>
                         ` : `<span class="badge badge-amber">Εντός Εργοταξίου</span>`}
                       </td>
-                      <td>
-                        ${moved
-                          ? `<span class="badge badge-purple">🔄 Μετακίνηση (${escapeHtml(getProjectShortName(log.checkInProjectId))} → ${escapeHtml(getProjectShortName(log.checkOutProjectId))})</span>`
-                          : (log.checkOut ? `<span class="badge badge-gray">Ίδιο Εργοτάξιο</span>` : `<span class="badge badge-blue">Σε εξέλιξη</span>`)}
-                      </td>
+                      <td>${moved ? `<span class="badge badge-purple">🔄 Μετακίνηση</span>` : (log.checkOut ? `<span class="badge badge-gray">Ίδιο Έργο</span>` : `<span class="badge badge-blue">Σε εξέλιξη</span>`)}</td>
                       <td>${log.totalHours > 0 ? `<strong>${log.totalHours} ώρ.</strong>` : "-"}</td>
                       <td>${log.overtimeHours > 0 ? `<span class="badge badge-amber">+${log.overtimeHours} ώρ.</span>` : "0 ώρ."}</td>
-                      ${isAdmin ? `
-                        <td style="display:flex; gap:4px; flex-wrap:wrap;">
-                          ${!log.checkOut ? `<button class="btn btn-warning btn-sm" onclick="quickClockOut('${log.id}')">Έξοδος Τώρα</button>` : ""}
-                          <button class="btn btn-danger btn-sm" onclick="deleteQrLog('${log.id}')">✕</button>
-                        </td>
-                      ` : ""}
+                      ${isAdmin ? `<td style="display:flex; gap:4px;">${!log.checkOut ? `<button class="btn btn-warning btn-sm" onclick="quickClockOut('${log.id}')">Έξοδος</button>` : ""}<button class="btn btn-danger btn-sm" onclick="deleteQrLog('${log.id}')">✕</button></td>` : ""}
                     </tr>
                   `;
                 }).join("")}
@@ -1538,85 +1346,21 @@
             </table>
           </div>
 
-          <div class="card-header" style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
-            <div>
-              <div class="card-title">🪪 Προσωπικά QR Codes & Κωδικοί PIN Εργαζομένων</div>
-              <div class="card-subtitle">Το ίδιο QR code ισχύει σε όλα τα εργοτάξια και όλους τους εργοδηγούς. Κάθε εργαζόμενος έχει προσωπικό 4ψήφιο PIN.</div>
-            </div>
-            ${isAdmin ? `<button class="btn btn-light btn-sm no-print" onclick="window.print()">🖨️ Εκτύπωση Καρτών QR</button>` : ""}
-          </div>
-
-          ${isAdmin ? `
-            <form onsubmit="addWorker(event)" class="form-grid no-print" style="background:var(--surface-alt); padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
-              <div class="form-group">
-                <label>Ονοματεπώνυμο</label>
-                <input type="text" id="wkName" placeholder="π.χ. Γιάννης Σ." required />
-              </div>
-              <div class="form-group">
-                <label>Ειδικότητα</label>
-                <input type="text" id="wkRole" value="Τεχνίτης Μονώσεων" required />
-              </div>
-              <div class="form-group">
-                <label>4ψήφιο PIN</label>
-                <input type="text" id="wkPin" maxlength="4" pattern="\\d{4}" value="1234" title="4 ψηφία PIN" required />
-              </div>
-              <div class="form-group">
-                <label>Αμοιβή €/8ωρο</label>
-                <input type="number" id="wkWage" value="80" required />
-              </div>
-              <div class="form-group">
-                <label>Υπερωρία €/ώρα</label>
-                <input type="number" step="0.5" id="wkHourly" value="10" required />
-              </div>
-              <div class="form-group" style="justify-content:flex-end;">
-                <button type="submit" class="btn btn-primary">+ Νέος Εργαζόμενος & QR</button>
-              </div>
-            </form>
-          ` : ""}
-
+          <div class="card-title" style="margin-bottom:10px;">🪪 Κάρτες QR Εργαζομένων</div>
           <div class="qr-card-grid">
             ${state.workers.map(w => {
               const wLogs = allFilteredLogs.filter(x => x.workerId === w.id);
               const daysWorked = new Set(wLogs.map(x => x.date)).size;
               const otSum = wLogs.reduce((s, x) => s + Number(x.overtimeHours || 0), 0);
-              const openToday = state.qrLogs.find(l => l.date === dateKey && l.workerId === w.id && !l.checkOut);
-              const shiftRate = Number(w.dailyWage || 0);
-              const otRate = Number(w.hourlyRate || 0);
               return `
                 <div class="qr-badge-card">
                   <span class="badge badge-blue">${escapeHtml(w.code)}</span>
-                  <div style="font-weight:800; font-size:15px;">${escapeHtml(w.name)}</div>
+                  <div style="font-weight:800;">${escapeHtml(w.name)}</div>
                   <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(w.role)}</div>
-                  <div class="qr-svg-wrap">${generateQrSvg(`ERGOTAXIO:${w.code}:${w.id}`, 120)}</div>
-                  ${openToday ? `<span class="badge badge-amber">Ανοιχτό Check-In: ${openToday.checkIn} (${escapeHtml(getProjectShortName(openToday.checkInProjectId))})</span>` : ""}
-                  <div style="font-size:12px; color:#334155;">
-                    <strong>Ημέρες:</strong> ${daysWorked} • <strong>Υπερωρίες:</strong> ${otSum.toFixed(1)} ώρ.
-                  </div>
-                  ${isAdmin ? `
-                    <div class="no-print" style="width:100%; background:#fff; border:1px solid var(--border); border-radius:8px; padding:8px; text-align:left; font-size:11.5px;">
-                      <div style="font-weight:700; margin-bottom:6px; color:#0f172a;">🔐 PIN & Αμοιβές (Διαχειριστής)</div>
-                      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
-                        <label style="display:flex; flex-direction:column; gap:2px;">
-                          PIN:
-                          <input type="text" maxlength="4" pattern="\\d{4}" value="${escapeHtml(w.pin || "1001")}" style="padding:4px 6px; font-size:12px; font-weight:700;" onchange="updateWorkerPin('${w.id}', this.value)" />
-                        </label>
-                        <label style="display:flex; flex-direction:column; gap:2px;">
-                          €/8ωρο:
-                          <input type="number" min="0" step="0.5" value="${shiftRate}" style="padding:4px 6px; font-size:12px;" onchange="updateWorkerRates('${w.id}', 'dailyWage', this.value)" />
-                        </label>
-                        <label style="display:flex; flex-direction:column; gap:2px;">
-                          €/ώρα υπερ.:
-                          <input type="number" min="0" step="0.25" value="${otRate}" style="padding:4px 6px; font-size:12px;" onchange="updateWorkerRates('${w.id}', 'hourlyRate', this.value)" />
-                        </label>
-                      </div>
-                    </div>
-                  ` : ""}
-                  <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
-                    <button class="btn ${openToday ? "btn-warning" : "btn-primary"} btn-sm" onclick="simulateQrPunch('${w.id}')">
-                      ${openToday ? "⏹️ QR Έξοδος Εδώ" : "▶️ QR Είσοδος Εδώ"}
-                    </button>
-                    <button class="btn btn-light btn-sm" onclick="previewAsWorker('${w.id}')">👁️ Καρτέλα του</button>
-                  </div>
+                  <div class="qr-svg-wrap">${generateQrSvg(`ERGOTAXIO:${w.code}:${w.id}`, 115)}</div>
+                  <div style="font-size:12px;">Ημέρες: <strong>${daysWorked}</strong> • Υπερωρίες: <strong>${otSum.toFixed(1)} ώρ.</strong></div>
+                  ${isAdmin ? `<div style="font-size:11.5px; color:var(--text-muted);">Login: <code>${escapeHtml(w.username)}</code> / <code>${escapeHtml(w.password)}</code></div>` : ""}
+                  <button class="btn btn-primary btn-sm" onclick="simulateQrPunch('${w.id}')">▶️ Χτύπημα QR</button>
                 </div>
               `;
             }).join("")}
@@ -1625,102 +1369,42 @@
       `;
     }
 
-    /* ================= 2. EMPLOYEE VIEW ("Η ΚΑΡΤΑ ΜΟΥ") WITH PIN ================= */
     function viewEmployeeMyCard() {
-      const w = getWorker(state.currentWorkerId);
-
-      if (!isWorkerUnlocked(w.id)) {
-        return `
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">🔐 Ταυτοποίηση Εργαζομένου με PIN — ${escapeHtml(w.name)} (${escapeHtml(w.code)})</div>
-                <div class="card-subtitle">Εισάγετε το προσωπικό σας 4ψήφιο PIN για να δείτε την κάρτα, το QR code και το ιστορικό σας.</div>
-              </div>
-              <span class="badge badge-amber">Κλειδωμένο Προφίλ</span>
-            </div>
-
-            <form class="pin-lock-box" onsubmit="handlePinSubmit(event, '${w.id}')">
-              <div style="font-size:15px; font-weight:800; margin-bottom:6px;">${escapeHtml(w.name)}</div>
-              <div class="card-subtitle" style="margin-bottom:12px;">Κωδικός εργαζομένου: <strong>${escapeHtml(w.code)}</strong></div>
-              <div class="form-group" style="max-width:200px; margin:0 auto 12px;">
-                <label for="workerPinInput">4ψήφιο PIN</label>
-                <input
-                  type="password"
-                  id="workerPinInput"
-                  inputmode="numeric"
-                  maxlength="4"
-                  placeholder="••••"
-                  autocomplete="off"
-                  style="text-align:center; font-size:20px; letter-spacing:8px; font-weight:800;"
-                  required
-                />
-              </div>
-              ${state.pinErrorMsg ? `<div style="color:var(--danger); font-size:12.5px; font-weight:700; margin-bottom:10px;">${escapeHtml(state.pinErrorMsg)}</div>` : ""}
-              <button type="submit" class="btn btn-primary btn-lg" style="width:100%; max-width:240px;">🔓 Ξεκλείδωμα Κάρτας</button>
-            </form>
-          </div>
-        `;
-      }
-
+      const w = getWorker(state.session.userId);
       const myLogs = state.qrLogs.filter(l => l.workerId === w.id);
       const totalDays = new Set(myLogs.map(l => l.date)).size;
       const totalRegular = myLogs.reduce((s, l) => s + Number(l.regularHours || 0), 0);
       const totalOvertime = myLogs.reduce((s, l) => s + Number(l.overtimeHours || 0), 0);
-
       const todayOpenLog = myLogs.find(l => l.date === TODAY_ISO && !l.checkOut);
-      const todayFinishedLog = myLogs.find(l => l.date === TODAY_ISO && l.checkOut);
 
       return `
         <div class="card">
           <div class="card-header">
             <div>
               <div class="card-title">📱 Η Κάρτα Εργασίας μου — ${escapeHtml(w.name)} (${escapeHtml(w.code)})</div>
-              <div class="card-subtitle">Ειδικότητα: ${escapeHtml(w.role)} • Καταγραφή εισόδου/εξόδου ακόμη και όταν αλλάζετε εργοτάξιο</div>
+              <div class="card-subtitle">${escapeHtml(w.role)}</div>
             </div>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <span class="badge badge-green">🔓 Επιβεβαιωμένο PIN</span>
-              <button class="btn btn-light btn-sm" onclick="lockCurrentWorker()">🔒 Κλείδωμα</button>
-            </div>
+            <span class="badge badge-green">Συνδεδεμένος Χρήστης</span>
           </div>
 
           <div class="kpi-grid">
-            <div class="kpi-card">
-              <div class="kpi-label">Σύνολο Ημερών Εργασίας</div>
-              <div class="kpi-value">${totalDays}</div>
-              <div class="kpi-sub">Καταγεγραμμένα ημερομίσθια</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Κανονικές Ώρες</div>
-              <div class="kpi-value">${totalRegular.toFixed(1)} ώρ.</div>
-              <div class="kpi-sub">Βασικό 8ωρο</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Σύνολο Υπερωριών</div>
-              <div class="kpi-value" style="color:var(--warning);">${totalOvertime.toFixed(1)} ώρ.</div>
-              <div class="kpi-sub">Επιπλέον του 8ώρου</div>
-            </div>
+            <div class="kpi-card"><div class="kpi-label">Ημέρες Εργασίας</div><div class="kpi-value">${totalDays}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Κανονικές Ώρες</div><div class="kpi-value">${totalRegular.toFixed(1)} ώρ.</div></div>
+            <div class="kpi-card"><div class="kpi-label">Υπερωρίες</div><div class="kpi-value" style="color:var(--warning);">${totalOvertime.toFixed(1)} ώρ.</div></div>
           </div>
 
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin-bottom:18px;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:16px; margin-bottom:18px;">
             <div class="qr-badge-card">
-              <div style="font-weight:700; font-size:14px;">Το Προσωπικό μου QR Code</div>
-              <div class="card-subtitle">Δείξτε το σε οποιονδήποτε εργοδηγό για Check-In ή Check-Out</div>
-              <div class="qr-svg-wrap">${generateQrSvg(`ERGOTAXIO:${w.code}:${w.id}`, 150)}</div>
+              <div style="font-weight:700;">Το QR Code μου</div>
+              <div class="qr-svg-wrap">${generateQrSvg(`ERGOTAXIO:${w.code}:${w.id}`, 145)}</div>
               <span class="badge badge-blue">${escapeHtml(w.code)}</span>
             </div>
 
             <div class="scanner-box" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
               <div>
-                <div style="font-weight:800; font-size:15px; margin-bottom:6px;">📲 Σκανάρισμα QR Εργοταξίου</div>
-                <p class="card-subtitle" style="margin-bottom:10px;">
-                  ${todayOpenLog
-                    ? `Έχετε ήδη κάνει είσοδο στις <strong>${todayOpenLog.checkIn}</strong> στο <strong>${escapeHtml(getProjectShortName(todayOpenLog.checkInProjectId))}</strong>. Επιλέξτε το εργοτάξιο όπου βρίσκεστε τώρα για Check-Out.`
-                    : `Επιλέξτε το εργοτάξιο όπου ξεκινάτε τη βάρδια σας.`}
-                </p>
-
+                <div style="font-weight:800; margin-bottom:6px;">📲 Καταγραφή Εισόδου / Εξόδου</div>
                 <div class="form-group" style="margin-bottom:10px;">
-                  <label>${todayOpenLog ? "Εργοτάξιο Εξόδου (Check-Out)" : "Εργοτάξιο Εισόδου (Check-In)"}</label>
+                  <label>Εργοτάξιο</label>
                   <select id="empScanProject">
                     ${state.projects.map(p => `<option value="${p.id}" ${w.defaultProject === p.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
                   </select>
@@ -1732,44 +1416,21 @@
                   </select>
                 </div>
               </div>
-
-              <div style="display:flex; flex-direction:column; gap:8px;">
-                <button class="btn ${todayOpenLog ? "btn-warning" : "btn-primary"} btn-lg" onclick="employeeSelfQrPunch('${w.id}')">
-                  ${todayOpenLog ? `⏹️ Σκανάρισμα QR ΕΞΟΔΟΥ (${getCurrentTimeHHMM()})` : `▶️ Σκανάρισμα QR ΕΙΣΟΔΟΥ (${getCurrentTimeHHMM()})`}
-                </button>
-                <button class="btn btn-light btn-sm" onclick="startCameraScanner()">📷 Χρήση Κάμερας Κινητού για QR</button>
-                <video id="qrVideo" playsinline autoplay muted></video>
-                <div id="scannerStatus" style="font-size:12px; color:#0369a1; font-weight:600;"></div>
-                ${todayFinishedLog ? `<div class="badge badge-green">Ολοκληρώθηκε η βάρδια: ${todayFinishedLog.checkIn} (${escapeHtml(getProjectShortName(todayFinishedLog.checkInProjectId))}) → ${todayFinishedLog.checkOut} (${escapeHtml(getProjectShortName(todayFinishedLog.checkOutProjectId))})</div>` : ""}
-              </div>
+              <button class="btn ${todayOpenLog ? "btn-warning" : "btn-primary"} btn-lg" onclick="employeeSelfQrPunch('${w.id}')">
+                ${todayOpenLog ? `⏹️ QR ΕΞΟΔΟΥ (${getCurrentTimeHHMM()})` : `▶️ QR ΕΙΣΟΔΟΥ (${getCurrentTimeHHMM()})`}
+              </button>
             </div>
           </div>
 
-          <div class="card-title" style="margin-bottom:10px;">📅 Αναλυτικό Ιστορικό Ημερών, Μετακινήσεων & Υπερωριών</div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Ημερομηνία</th>
-                  <th>Είσοδος (Έργο / Εργοδηγός)</th>
-                  <th>Έξοδος (Έργο / Εργοδηγός)</th>
-                  <th>Σύνολο Ωρών</th>
-                  <th>Υπερωρίες</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Ημερομηνία</th><th>Είσοδος</th><th>Έξοδος</th><th>Ώρες</th><th>Υπερωρίες</th></tr></thead>
               <tbody>
                 ${myLogs.slice().reverse().map(l => `
                   <tr class="${isTransferredShift(l) ? "transfer-row" : ""}">
-                    <td><strong>${formatDateGR(l.date)}</strong></td>
-                    <td>
-                      <strong>${escapeHtml(l.checkIn || "-")}</strong> • ${escapeHtml(getProjectShortName(l.checkInProjectId))} (${escapeHtml(l.checkInZone)})
-                      <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(l.checkInBy || "")}</div>
-                    </td>
-                    <td>
-                      ${l.checkOut
-                        ? `<strong>${escapeHtml(l.checkOut)}</strong> • ${escapeHtml(getProjectShortName(l.checkOutProjectId))} (${escapeHtml(l.checkOutZone)})<div style="font-size:11px; color:var(--text-muted);">${escapeHtml(l.checkOutBy || "")}</div>`
-                        : `<span class="badge badge-amber">Σε εξέλιξη</span>`}
-                    </td>
+                    <td>${formatDateGR(l.date)}</td>
+                    <td><strong>${escapeHtml(l.checkIn || "-")}</strong> • ${escapeHtml(getProjectShortName(l.checkInProjectId))}</td>
+                    <td>${l.checkOut ? `<strong>${escapeHtml(l.checkOut)}</strong> • ${escapeHtml(getProjectShortName(l.checkOutProjectId))}` : `<span class="badge badge-amber">Σε εξέλιξη</span>`}</td>
                     <td>${l.totalHours > 0 ? `${l.totalHours} ώρ.` : "-"}</td>
                     <td>${l.overtimeHours > 0 ? `<span class="badge badge-amber">+${l.overtimeHours} ώρ.</span>` : "0 ώρ."}</td>
                   </tr>
@@ -1781,53 +1442,86 @@
       `;
     }
 
-    function handlePinSubmit(event, workerId) {
-      event.preventDefault();
-      const input = document.getElementById("workerPinInput");
-      verifyWorkerPin(workerId, input ? input.value : "");
-    }
-
-    function updateWorkerPin(workerId, newPin) {
-      const clean = String(newPin || "").replace(/\D/g, "").slice(0, 4);
-      const w = state.workers.find(x => x.id === workerId);
-      if (!w) return;
-      if (clean.length === 4) {
-        w.pin = clean;
-        saveState();
-        renderAll();
-      } else {
-        alert("Το PIN πρέπει να αποτελείται από 4 ψηφία (π.χ. 1234).");
-        renderAll();
-      }
-    }
-
-    /* ================= 3. ROLES & PERMISSIONS (ADMIN ONLY) ================= */
+    /* ================= ROLES, USERS & SUPABASE (ADMIN) ================= */
     function viewRolesSettings() {
       const p = state.foremanPermissions;
       const items = [
-        { key: "dashboard", label: "📊 Επισκόπηση Έργων (Χωρίς Ποσά €)" },
-        { key: "qr_attendance", label: "🪪 Κάρτα QR & Μετακινήσεις Συνεργείου" },
-        { key: "canScanWorkers", label: "📷 Δικαίωμα Σκαναρίσματος QR (Check-In / Check-Out)" },
-        { key: "schedule", label: "📅 Χρονοδιάγραμμα & Φάσεις" },
-        { key: "canEditProgress", label: "✏️ Δικαίωμα Ενημέρωσης % Προόδου Φάσεων" },
+        { key: "dashboard", label: "📊 Επισκόπηση Έργων" },
+        { key: "qr_attendance", label: "🪪 Κάρτα QR & Μετακινήσεις" },
+        { key: "canScanWorkers", label: "📷 Σκανάρισμα QR" },
+        { key: "schedule", label: "📅 Χρονοδιάγραμμα" },
+        { key: "canEditProgress", label: "✏️ Ενημέρωση % Προόδου" },
         { key: "tasks", label: "📋 Εργασίες (Kanban)" },
-        { key: "protocols", label: "🛡️ Πρωτόκολλα Ποιότητας & Παραλαβών" },
-        { key: "docs", label: "📁 Σχέδια & Δελτία Αποστολής" },
-        { key: "diary", label: "📓 Ημερολόγιο Εργοταξίου" },
-        { key: "billing", label: "💶 Επιμετρήσεις & Τιμές (Ευαίσθητο)" },
-        { key: "extras", label: "➕ Έξτρα / ΑΠΕ με Τιμές (Ευαίσθητο)" }
+        { key: "protocols", label: "🛡️ Πρωτόκολλα" },
+        { key: "docs", label: "📁 Σχέδια & Δελτία" },
+        { key: "diary", label: "📓 Ημερολόγιο" },
+        { key: "billing", label: "💶 Επιμετρήσεις (Ευαίσθητο)" },
+        { key: "extras", label: "➕ Έξτρα / ΑΠΕ (Ευαίσθητο)" }
       ];
 
       return `
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">🔐 Διαχείριση Ρόλων, PIN & Δικαιωμάτων Εργοδηγών</div>
-              <div class="card-subtitle">Επιλέξτε ποιες ενότητες βλέπουν οι εργοδηγοί. Όλοι οι εργοδηγοί με ενεργό το σκανάρισμα QR μπορούν να κλείνουν (Check-Out) βάρδιες εργαζομένων που ξεκίνησαν σε άλλο εργοτάξιο.</div>
+              <div class="card-title">🔑 Στοιχεία Πρόσβασης (Username & Password) Διαχειριστή, Εργοδηγών & Εργαζομένων</div>
+              <div class="card-subtitle">Κάθε χρήστης μπαίνει με το δικό του Username και Password απευθείας στον ρόλο του</div>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="testRole('foreman')">👷‍♂️ Προεπισκόπηση ως Εργοδηγός</button>
           </div>
 
+          <div class="form-grid" style="background:var(--surface-alt); padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
+            <div class="form-group">
+              <label>Admin Username</label>
+              <input type="text" id="admUserInput" value="${escapeHtml(state.adminAccount.username)}" />
+            </div>
+            <div class="form-group">
+              <label>Admin Password</label>
+              <input type="text" id="admPassInput" value="${escapeHtml(state.adminAccount.password)}" />
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" onclick="saveAdminCredentials()">💾 Αποθήκευση Admin</button>
+            </div>
+          </div>
+
+          <div class="card-title" style="font-size:14px; margin-bottom:8px;">👷‍♂️ Εργοδηγοί</div>
+          <div class="table-wrap" style="margin-bottom:16px;">
+            <table>
+              <thead><tr><th>Ονοματεπώνυμο</th><th>Username</th><th>Password</th><th>Ενέργεια</th></tr></thead>
+              <tbody>
+                ${state.foremen.map(f => `
+                  <tr>
+                    <td><strong>${escapeHtml(f.name)}</strong></td>
+                    <td><input type="text" id="fm_u_${f.id}" value="${escapeHtml(f.username)}" style="width:120px; padding:4px 6px;" /></td>
+                    <td><input type="text" id="fm_p_${f.id}" value="${escapeHtml(f.password)}" style="width:110px; padding:4px 6px;" /></td>
+                    <td><button class="btn btn-light btn-sm" onclick="updateForemanCreds('${f.id}')">Αποθήκευση</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card-title" style="font-size:14px; margin-bottom:8px;">🪪 Εργαζόμενοι</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Κωδικός</th><th>Όνομα</th><th>Username</th><th>Password</th><th>Ενέργεια</th></tr></thead>
+              <tbody>
+                ${state.workers.map(w => `
+                  <tr>
+                    <td><span class="badge badge-gray">${escapeHtml(w.code)}</span></td>
+                    <td><strong>${escapeHtml(w.name)}</strong></td>
+                    <td><input type="text" id="wk_u_${w.id}" value="${escapeHtml(w.username)}" style="width:120px; padding:4px 6px;" /></td>
+                    <td><input type="text" id="wk_p_${w.id}" value="${escapeHtml(w.password)}" style="width:110px; padding:4px 6px;" /></td>
+                    <td><button class="btn btn-light btn-sm" onclick="updateWorkerCreds('${w.id}')">Αποθήκευση</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">🛡️ Δικαιώματα Εργοδηγών</div></div>
+          </div>
           <div class="perm-grid">
             ${items.map(it => `
               <label class="perm-item" style="cursor:pointer;">
@@ -1836,44 +1530,36 @@
               </label>
             `).join("")}
           </div>
-
-          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
-            <div class="card-subtitle">Δοκιμάστε πώς φαίνεται η εφαρμογή στο κινητό ενός εργαζομένου (με έλεγχο PIN):</div>
-            <button class="btn btn-dark btn-sm" onclick="testRole('worker')">📱 Προεπισκόπηση ως Εργαζόμενος</button>
-          </div>
         </div>
 
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">☁️ Σύνδεση με Online Βάση Δεδομένων (Supabase)</div>
-              <div class="card-subtitle">Κατάσταση: <strong>${escapeHtml(cloudStatusText)}</strong></div>
+              <div class="card-title">☁️ Σύνδεση Supabase (${escapeHtml(cloudStatusText)})</div>
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button class="btn btn-light btn-sm" onclick="pullStateFromSupabase(true)">⬇️ Φόρτωση από Βάση</button>
-              <button class="btn btn-success btn-sm" onclick="pushStateToSupabase(true)">⬆️ Αποστολή Τωρινών στη Βάση</button>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-light btn-sm" onclick="pullStateFromSupabase(true)">⬇️ Φόρτωση</button>
+              <button class="btn btn-success btn-sm" onclick="pushStateToSupabase(true)">⬆️ Αποστολή</button>
             </div>
           </div>
-
           <div class="form-grid">
             <div class="form-group">
-              <label>Supabase Project URL</label>
-              <input type="text" id="sbUrlInput" placeholder="https://xxxxx.supabase.co" value="${escapeHtml(sbConfig.url)}" />
+              <label>Project URL</label>
+              <input type="text" id="sbUrlInput" value="${escapeHtml(sbConfig.url)}" />
             </div>
             <div class="form-group">
-              <label>Supabase anon / publishable key</label>
-              <input type="password" id="sbKeyInput" placeholder="eyJhbGciOi..." value="${escapeHtml(sbConfig.anonKey)}" />
+              <label>anon / publishable key</label>
+              <input type="password" id="sbKeyInput" value="${escapeHtml(sbConfig.anonKey)}" />
             </div>
             <div class="form-group">
-              <label>Κωδικός Ομάδας / Workspace</label>
-              <input type="text" id="sbWsInput" value="${escapeHtml(sbConfig.workspaceId || "bidos-main")}" />
+              <label>Workspace</label>
+              <input type="text" id="sbWsInput" value="${escapeHtml(sbConfig.workspaceId || "ErgotPro-main")}" />
             </div>
           </div>
-
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
-            <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; cursor:pointer;">
-              <input type="checkbox" id="sbEnabledCheckbox" ${sbConfig.enabled ? "checked" : ""} style="width:18px; height:18px;" />
-              <span>Ενεργοποίηση αυτόματου συγχρονισμού με Supabase</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700;">
+              <input type="checkbox" id="sbEnabledCheckbox" ${sbConfig.enabled ? "checked" : ""} />
+              <span>Αυτόματος συγχρονισμός Supabase</span>
             </label>
             <button type="button" class="btn btn-primary" onclick="saveSupabaseSettingsFromUI()">💾 Αποθήκευση & Σύνδεση</button>
           </div>
@@ -1881,15 +1567,38 @@
       `;
     }
 
-    function toggleForemanPerm(key, val) { state.foremanPermissions[key] = val; saveState(); renderAll(); }
-    function testRole(role) { state.currentRole = role; state.pinErrorMsg = ""; const allowed = getAllowedTabsForRole(); state.activeTab = allowed[0]?.id || "dashboard"; saveState(); renderAll(); }
-    function previewAsWorker(workerId) { state.currentRole = "worker"; state.currentWorkerId = workerId; state.activeTab = "my_card"; state.pinErrorMsg = ""; saveState(); renderAll(); }
+    function saveAdminCredentials() {
+      const u = (document.getElementById("admUserInput")?.value || "").trim();
+      const p = (document.getElementById("admPassInput")?.value || "").trim();
+      if (!u || !p) return alert("Συμπληρώστε Username και Password.");
+      state.adminAccount.username = u;
+      state.adminAccount.password = p;
+      if (state.session.role === "admin") state.session.username = u;
+      saveState();
+      renderAll();
+      alert("✅ Αποθηκεύτηκαν τα στοιχεία Διαχειριστή.");
+    }
 
-    /* ================= CROSS-SITE QR PUNCH LOGIC ================= */
+    function updateForemanCreds(id) {
+      const f = state.foremen.find(x => x.id === id);
+      const u = (document.getElementById(`fm_u_${id}`)?.value || "").trim();
+      const p = (document.getElementById(`fm_p_${id}`)?.value || "").trim();
+      if (f && u && p) { f.username = u; f.password = p; saveState(); renderAll(); alert("✅ Αποθηκεύτηκαν τα στοιχεία εργοδηγού."); }
+    }
+
+    function updateWorkerCreds(id) {
+      const w = state.workers.find(x => x.id === id);
+      const u = (document.getElementById(`wk_u_${id}`)?.value || "").trim();
+      const p = (document.getElementById(`wk_p_${id}`)?.value || "").trim();
+      if (w && u && p) { w.username = u; w.password = p; saveState(); renderAll(); alert("✅ Αποθηκεύτηκαν τα στοιχεία εργαζομένου."); }
+    }
+
+    function toggleForemanPerm(key, val) { state.foremanPermissions[key] = val; saveState(); renderAll(); }
+
+    /* ================= PUNCH & OTHER TABS ================= */
     function recordPunch(workerId, projectId, zone, timeStr, actorLabel) {
       const dateKey = state.attendanceDate || TODAY_ISO;
       const openLog = state.qrLogs.find(l => l.date === dateKey && l.workerId === workerId && !l.checkOut);
-
       if (openLog) {
         openLog.checkOut = timeStr;
         openLog.checkOutProjectId = projectId;
@@ -1901,20 +1610,10 @@
         openLog.overtimeHours = calc.overtime;
       } else {
         state.qrLogs.push({
-          id: "qr_" + Date.now(),
-          date: dateKey,
-          workerId,
-          checkInProjectId: projectId,
-          checkInZone: zone,
-          checkIn: timeStr,
-          checkInBy: actorLabel,
-          checkOutProjectId: "",
-          checkOutZone: "",
-          checkOut: "",
-          checkOutBy: "",
-          totalHours: 0,
-          regularHours: 0,
-          overtimeHours: 0
+          id: "qr_" + Date.now(), date: dateKey, workerId,
+          checkInProjectId: projectId, checkInZone: zone, checkIn: timeStr, checkInBy: actorLabel,
+          checkOutProjectId: "", checkOutZone: "", checkOut: "", checkOutBy: "",
+          totalHours: 0, regularHours: 0, overtimeHours: 0
         });
       }
       saveState();
@@ -1922,28 +1621,23 @@
     }
 
     function manualPunchAction() {
-      const workerId = document.getElementById("scanWorkerId").value;
-      const projectId = document.getElementById("scanProjectId").value;
-      const zone = document.getElementById("scanZone").value;
-      const timeStr = document.getElementById("scanTime").value || getCurrentTimeHHMM();
-      recordPunch(workerId, projectId, zone, timeStr, getCurrentActorLabel());
+      recordPunch(
+        document.getElementById("scanWorkerId").value,
+        document.getElementById("scanProjectId").value,
+        document.getElementById("scanZone").value,
+        document.getElementById("scanTime").value || getCurrentTimeHHMM(),
+        getCurrentActorLabel()
+      );
     }
 
     function simulateQrPunch(workerId) {
       const w = getWorker(workerId);
-      const proj = state.currentRole === "foreman"
-        ? getCurrentForeman().defaultProject
-        : (state.selectedProjectId !== "all" ? state.selectedProjectId : w.defaultProject);
+      const proj = state.session.role === "foreman" ? getCurrentForeman().defaultProject : (state.selectedProjectId !== "all" ? state.selectedProjectId : w.defaultProject);
       const zone = state.zoneFilter !== "ALL" ? state.zoneFilter : w.defaultZone;
       recordPunch(workerId, proj, zone, getCurrentTimeHHMM(), getCurrentActorLabel());
     }
 
     function employeeSelfQrPunch(workerId) {
-      if (!isWorkerUnlocked(workerId)) {
-        state.pinErrorMsg = "Απαιτείται ξεκλείδωμα με PIN.";
-        renderAll();
-        return;
-      }
       const w = getWorker(workerId);
       const proj = document.getElementById("empScanProject")?.value || w.defaultProject;
       const zone = document.getElementById("empScanZone")?.value || w.defaultZone;
@@ -1954,17 +1648,13 @@
       const log = state.qrLogs.find(x => x.id === logId);
       if (!log) return;
       const outTime = getCurrentTimeHHMM();
-      const proj = state.selectedProjectId !== "all" ? state.selectedProjectId : log.checkInProjectId;
       log.checkOut = outTime;
-      log.checkOutProjectId = proj;
+      log.checkOutProjectId = state.selectedProjectId !== "all" ? state.selectedProjectId : log.checkInProjectId;
       log.checkOutZone = log.checkInZone;
       log.checkOutBy = getCurrentActorLabel();
       const calc = calcHoursBetween(log.checkIn, outTime);
-      log.totalHours = calc.total;
-      log.regularHours = calc.regular;
-      log.overtimeHours = calc.overtime;
-      saveState();
-      renderAll();
+      log.totalHours = calc.total; log.regularHours = calc.regular; log.overtimeHours = calc.overtime;
+      saveState(); renderAll();
     }
 
     function deleteQrLog(logId) { state.qrLogs = state.qrLogs.filter(x => x.id !== logId); saveState(); renderAll(); }
@@ -1974,7 +1664,7 @@
       const statusEl = document.getElementById("scannerStatus");
       const video = document.getElementById("qrVideo");
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (statusEl) statusEl.textContent = "Η κάμερα δεν υποστηρίζεται σε αυτό το περιβάλλον — χρησιμοποιήστε το κουμπί «Χτύπημα Κάρτας QR».";
+        if (statusEl) statusEl.textContent = "Η κάμερα δεν υποστηρίζεται εδώ.";
         return;
       }
       try {
@@ -1982,241 +1672,104 @@
         activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
         video.srcObject = activeStream;
         video.style.display = "block";
-        if (statusEl) statusEl.textContent = "Η κάμερα είναι ενεργή. Στρέψτε την στο QR code...";
-
+        if (statusEl) statusEl.textContent = "Κάμερα ενεργή...";
         if ("BarcodeDetector" in window) {
           const detector = new BarcodeDetector({ formats: ["qr_code"] });
           scanTimer = setInterval(async () => {
             try {
               const barcodes = await detector.detect(video);
               if (barcodes.length > 0) {
-                const raw = barcodes[0].rawValue || "";
-                const parts = raw.split(":");
-                const foundWorker = state.workers.find(w => w.id === parts[2] || w.code === parts[1] || w.code === raw);
-                if (foundWorker) {
+                const parts = (barcodes[0].rawValue || "").split(":");
+                const found = state.workers.find(w => w.id === parts[2] || w.code === parts[1]);
+                if (found) {
                   stopScanner();
-                  if (state.currentRole === "worker") {
-                    if (foundWorker.id === state.currentWorkerId && isWorkerUnlocked(foundWorker.id)) {
-                      employeeSelfQrPunch(foundWorker.id);
-                    } else if (statusEl) {
-                      statusEl.textContent = "Το QR code δεν αντιστοιχεί στο ξεκλειδωμένο προφίλ σας.";
-                    }
+                  if (state.session.role === "worker") {
+                    if (found.id === state.session.userId) employeeSelfQrPunch(found.id);
                   } else {
-                    simulateQrPunch(foundWorker.id);
+                    simulateQrPunch(found.id);
                   }
                 }
               }
-            } catch (err) {}
+            } catch (e) {}
           }, 500);
-        } else if (statusEl) {
-          statusEl.textContent = "Η κάμερα άνοιξε. Αν ο browser δεν υποστηρίζει αυτόματη ανάγνωση QR, πατήστε το κουμπί καταγραφής.";
         }
-      } catch (err) {
-        if (statusEl) statusEl.textContent = "Δεν δόθηκε άδεια κάμερας. Χρησιμοποιήστε το κουμπί καταγραφής.";
+      } catch (e) {
+        if (statusEl) statusEl.textContent = "Δεν δόθηκε πρόσβαση στην κάμερα.";
       }
     }
 
-    /* ================= 4. DASHBOARD ================= */
     function viewDashboard() {
-      const isAdmin = state.currentRole === "admin";
+      const isAdmin = state.session.role === "admin";
       const visibleProjects = state.projects.filter(p => isFilteredProject(p.id));
-      const avgProgress = visibleProjects.length
-        ? Math.round(visibleProjects.reduce((acc, p) => acc + Number(p.progress || 0), 0) / visibleProjects.length)
-        : 0;
-
+      const avgProgress = visibleProjects.length ? Math.round(visibleProjects.reduce((acc, p) => acc + Number(p.progress || 0), 0) / visibleProjects.length) : 0;
       const todayLogs = state.qrLogs.filter(l => l.date === TODAY_ISO && logMatchesProjectFilter(l));
-      const urgentCount = state.phases.filter(ph => isFilteredProject(ph.projectId) && ph.progress < 100 && daysDiff(ph.end, TODAY_ISO) <= 5).length;
-
       const grossBilling = state.measurements.filter(m => isFilteredProject(m.projectId)).reduce((s, m) => s + Number(m.qty) * Number(m.rate), 0);
       const extrasTotal = state.extras.filter(e => isFilteredProject(e.projectId)).reduce((s, e) => s + Number(e.amount || 0), 0);
 
       return `
         <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Έργα σε Προβολή</div>
-            <div class="kpi-value">${visibleProjects.length}</div>
-            <div class="kpi-sub">3 Μονώσεις + 1 Μεταλλικά</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Μέση Πρόοδος</div>
-            <div class="kpi-value">${avgProgress}%</div>
-            <div class="kpi-sub">Βάσει κατάστασης έργων</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Παρουσίες QR Σήμερα</div>
-            <div class="kpi-value">${todayLogs.length} / ${state.workers.length}</div>
-            <div class="kpi-sub">Με υποστήριξη μετακινήσεων</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Επείγουσες Φάσεις</div>
-            <div class="kpi-value">${urgentCount}</div>
-            <div class="kpi-sub">Όριο ≤5 ημέρες</div>
-          </div>
-          ${isAdmin ? `
-            <div class="kpi-card">
-              <div class="kpi-label">Επιμετρήσεις + Έξτρα</div>
-              <div class="kpi-value">${formatEuro(grossBilling + extrasTotal)}</div>
-              <div class="kpi-sub">Επιμ.: ${formatEuro(grossBilling)} | Έξτρα: ${formatEuro(extrasTotal)}</div>
-            </div>
-          ` : ""}
+          <div class="kpi-card"><div class="kpi-label">Έργα</div><div class="kpi-value">${visibleProjects.length}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Μέση Πρόοδος</div><div class="kpi-value">${avgProgress}%</div></div>
+          <div class="kpi-card"><div class="kpi-label">Παρουσίες Σήμερα</div><div class="kpi-value">${todayLogs.length} / ${state.workers.length}</div></div>
+          ${isAdmin ? `<div class="kpi-card"><div class="kpi-label">Επιμετρήσεις + Έξτρα</div><div class="kpi-value">${formatEuro(grossBilling + extrasTotal)}</div></div>` : ""}
         </div>
-
         <div class="projects-grid">
           ${visibleProjects.map(p => `
             <div class="project-card ${state.selectedProjectId === p.id ? "selected" : ""}">
               <div>
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                  <div>
-                    <div style="font-weight:800; font-size:15px;">${escapeHtml(p.name)}</div>
-                    <div class="card-subtitle">${escapeHtml(p.category)} • Κωδ: ${escapeHtml(p.contractRef)}</div>
-                  </div>
-                  <span class="badge ${p.status === "Ενεργό" ? "badge-green" : "badge-amber"}">${escapeHtml(p.status)}</span>
-                </div>
-
-                <div style="margin-top:10px; font-size:12.5px; color:#334155;">
-                  <div><strong>Μέγεθος:</strong> ${escapeHtml(p.areaOrTons)} ${isAdmin ? `• <strong>Συμβατικό:</strong> ${formatEuro(p.budget)}` : ""}</div>
-                  <div><strong>Επίβλεψη:</strong> ${escapeHtml(p.supervisor)}</div>
-                </div>
-
-                <div style="margin-top:10px;">
-                  <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
-                    <span>Πρόοδος Έργου</span>
-                    <span>${p.progress}%</span>
-                  </div>
-                  <div class="progress-bar">
-                    <div class="progress-fill" style="width:${Math.min(100, Math.max(0, p.progress))}%"></div>
-                  </div>
-                </div>
+                <div style="font-weight:800; font-size:15px;">${escapeHtml(p.name)}</div>
+                <div class="card-subtitle">${escapeHtml(p.category)} • ${escapeHtml(p.areaOrTons)}</div>
+                <div style="margin-top:10px; font-size:12px; font-weight:700;">Πρόοδος: ${p.progress}%</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%"></div></div>
               </div>
-
-              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; padding-top:8px; border-top:1px solid var(--border);">
-                ${isAdmin ? `
-                  <label style="font-size:12px; display:flex; align-items:center; gap:6px;">
-                    % Πρόοδος:
-                    <input type="number" min="0" max="100" value="${p.progress}" style="width:68px; padding:4px 6px;" onchange="updateProjectProgress('${p.id}', this.value)" />
-                  </label>
-                ` : `<span></span>`}
-                <div style="display:flex; gap:6px;">
-                  <button class="btn btn-light btn-sm" onclick="selectAndGo('${p.id}', 'qr_attendance')">Κάρτα QR</button>
-                  <button class="btn btn-light btn-sm" onclick="selectAndGo('${p.id}', 'schedule')">Χρονοδιάγραμμα</button>
-                </div>
-              </div>
+              ${isAdmin ? `<label style="font-size:12px;">% Πρόοδος: <input type="number" min="0" max="100" value="${p.progress}" style="width:64px; padding:4px 6px;" onchange="updateProjectProgress('${p.id}', this.value)" /></label>` : ""}
             </div>
           `).join("")}
         </div>
       `;
     }
 
-    function selectAndGo(projectId, tab) { state.selectedProjectId = projectId; state.activeTab = tab; saveState(); renderAll(); }
     function updateProjectProgress(id, val) { const p = state.projects.find(x => x.id === id); if (p) { p.progress = Math.min(100, Math.max(0, Number(val) || 0)); saveState(); renderAll(); } }
 
-    /* ================= 5. SCHEDULE ================= */
     function viewSchedule() {
-      const canEdit = state.currentRole === "admin" || state.foremanPermissions.canEditProgress;
+      const canEdit = state.session.role === "admin" || state.foremanPermissions.canEditProgress;
       const filteredPhases = state.phases.filter(ph => isFilteredProject(ph.projectId) && matchesZone(ph.zone));
       const ganttStart = parseDate("2026-11-15");
       const ganttEnd = parseDate("2027-03-15");
       const totalSpanMs = ganttEnd - ganttStart;
       const pctPos = (iso) => Math.min(100, Math.max(0, ((parseDate(iso) - ganttStart) / totalSpanMs) * 100));
-
       return `
         <div class="card">
-          <div class="card-header">
-            <div><div class="card-title">📅 Χρονοδιάγραμμα Εργασιών & Φάσεις</div></div>
-            ${renderZoneFilterBar()}
-          </div>
-          <div class="gantt-container" style="margin-bottom:16px;">
+          <div class="card-header"><div class="card-title">📅 Χρονοδιάγραμμα</div>${renderZoneFilterBar()}</div>
+          <div class="gantt-container" style="margin-bottom:14px;">
             <div class="gantt-inner">
-              <div class="gantt-scale">
-                <div>Φάση / Ζώνη</div>
-                <div class="gantt-months"><span>Νοε 2026</span><span>Δεκ 2026</span><span>Ιαν 2027</span><span>Φεβ 2027</span><span>Μαρ 2027</span></div>
-              </div>
               ${filteredPhases.map(ph => {
                 const st = getPhaseStatus(ph);
                 const left = pctPos(ph.start);
                 const width = Math.max(3, pctPos(ph.end) - left);
-                return `
-                  <div class="gantt-row">
-                    <div class="gantt-label"><span class="badge badge-gray" style="margin-right:4px;">${escapeHtml(ph.zone)}</span>${escapeHtml(ph.title)}</div>
-                    <div class="gantt-track">
-                      <div class="gantt-marker marker-today" style="left:${pctPos(TODAY_ISO)}%"></div>
-                      <div class="gantt-marker marker-demob" style="left:${pctPos(DEMOB_ISO)}%"></div>
-                      <div class="gantt-bar ${st.key}" style="left:${left}%; width:${width}%;">${ph.progress}%</div>
-                    </div>
-                  </div>
-                `;
+                return `<div class="gantt-row"><div class="gantt-label">${escapeHtml(ph.title)}</div><div class="gantt-track"><div class="gantt-marker marker-today" style="left:${pctPos(TODAY_ISO)}%"></div><div class="gantt-bar ${st.key}" style="left:${left}%; width:${width}%;">${ph.progress}%</div></div></div>`;
               }).join("")}
             </div>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Ζώνη</th><th>Φάση</th><th>Έναρξη</th><th>Λήξη</th><th>Πρόοδος %</th><th>Κατάσταση</th></tr></thead>
-              <tbody>
-                ${filteredPhases.map(ph => {
-                  const st = getPhaseStatus(ph);
-                  return `
-                    <tr class="${st.rowClass}">
-                      <td><span class="badge badge-gray">${escapeHtml(ph.zone)}</span></td>
-                      <td><strong>${escapeHtml(ph.title)}</strong></td>
-                      <td>${formatDateGR(ph.start)}</td>
-                      <td>${formatDateGR(ph.end)}</td>
-                      <td>${canEdit ? `<input type="number" min="0" max="100" value="${ph.progress}" style="width:62px; padding:4px 6px;" onchange="updatePhaseProgress('${ph.id}', this.value)" /> %` : `${ph.progress}%`}</td>
-                      <td><span class="badge ${st.badgeClass}">${st.label}</span></td>
-                    </tr>
-                  `;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
+          <div class="table-wrap"><table><thead><tr><th>Ζώνη</th><th>Φάση</th><th>Έναρξη</th><th>Λήξη</th><th>Πρόοδος</th><th>Κατάσταση</th></tr></thead><tbody>${filteredPhases.map(ph => {
+            const st = getPhaseStatus(ph);
+            return `<tr class="${st.rowClass}"><td>${escapeHtml(ph.zone)}</td><td><strong>${escapeHtml(ph.title)}</strong></td><td>${formatDateGR(ph.start)}</td><td>${formatDateGR(ph.end)}</td><td>${canEdit ? `<input type="number" min="0" max="100" value="${ph.progress}" style="width:62px; padding:4px 6px;" onchange="updatePhaseProgress('${ph.id}', this.value)" />%` : `${ph.progress}%`}</td><td><span class="badge ${st.badgeClass}">${st.label}</span></td></tr>`;
+          }).join("")}</tbody></table></div>
         </div>
       `;
     }
     function updatePhaseProgress(id, val) { const ph = state.phases.find(x => x.id === id); if (ph) { ph.progress = Math.min(100, Math.max(0, Number(val) || 0)); saveState(); renderAll(); } }
 
-    /* ================= 6. TASKS, BILLING, EXTRAS, PROTOCOLS, DOCS, DIARY ================= */
     function viewTasks() {
       const cols = ["Προς Εκτέλεση", "Σε Εξέλιξη", "Έλεγχος Ποιότητας", "Ολοκληρωμένα"];
       const filtered = state.tasks.filter(t => isFilteredProject(t.projectId) && matchesZone(t.zone));
-      return `
-        <div class="card">
-          <div class="card-header"><div class="card-title">📋 Εργασίες & Πίνακας Kanban</div>${renderZoneFilterBar()}</div>
-          <form onsubmit="addTask(event)" class="form-grid" style="background:var(--surface-alt); padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
-            <div class="form-group"><label>Έργο</label><select id="tkProject">${state.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("")}</select></div>
-            <div class="form-group"><label>Ζώνη</label><select id="tkZone">${ZONE_OPTIONS.filter(z => z !== "ALL").map(z => `<option value="${z}">${z}</option>`).join("")}</select></div>
-            <div class="form-group"><label>Εργασία</label><input type="text" id="tkTitle" required /></div>
-            <div class="form-group"><label>Συνεργείο</label><input type="text" id="tkCrew" value="Συνεργείο Μόνωσης 1" /></div>
-            <div class="form-group" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">+ Νέα Εργασία</button></div>
-          </form>
-          <div class="kanban-grid">
-            ${cols.map(col => {
-              const items = filtered.filter(t => t.status === col);
-              return `
-                <div class="kanban-col">
-                  <div class="kanban-col-header"><span>${col}</span><span class="badge badge-gray">${items.length}</span></div>
-                  ${items.map(t => `
-                    <div class="task-card">
-                      <span class="badge badge-gray">${escapeHtml(t.zone)}</span>
-                      <div class="task-title" style="margin-top:4px;">${escapeHtml(t.title)}</div>
-                      <div class="task-meta">${escapeHtml(t.crew)}</div>
-                      <select style="font-size:11.5px; padding:4px 6px;" onchange="moveTask('${t.id}', this.value)">
-                        ${cols.map(c => `<option value="${c}" ${c === t.status ? "selected" : ""}>${c}</option>`).join("")}
-                      </select>
-                    </div>
-                  `).join("")}
-                </div>
-              `;
-            }).join("")}
-          </div>
-        </div>
-      `;
+      return `<div class="card"><div class="card-header"><div class="card-title">📋 Εργασίες (Kanban)</div>${renderZoneFilterBar()}</div><div class="kanban-grid">${cols.map(col => `<div class="kanban-col"><div class="kanban-col-header"><span>${col}</span><span class="badge badge-gray">${filtered.filter(t => t.status === col).length}</span></div>${filtered.filter(t => t.status === col).map(t => `<div class="task-card"><div class="task-title">${escapeHtml(t.title)}</div><div class="task-meta">${escapeHtml(t.crew)}</div><select style="font-size:11.5px; padding:4px 6px;" onchange="moveTask('${t.id}', this.value)">${cols.map(c => `<option value="${c}" ${c === t.status ? "selected" : ""}>${c}</option>`).join("")}</select></div>`).join("")}</div>`).join("")}</div></div>`;
     }
-    function addTask(e) { e.preventDefault(); state.tasks.push({ id: "t_" + Date.now(), projectId: document.getElementById("tkProject").value, zone: document.getElementById("tkZone").value, title: document.getElementById("tkTitle").value.trim(), crew: document.getElementById("tkCrew").value.trim(), priority: "Μεσαία", status: "Προς Εκτέλεση" }); saveState(); renderAll(); }
     function moveTask(id, status) { const t = state.tasks.find(x => x.id === id); if (t) { t.status = status; saveState(); renderAll(); } }
 
     function viewBilling() {
       const rows = state.measurements.filter(m => isFilteredProject(m.projectId) && matchesZone(m.zone));
-      const gross = rows.reduce((s, r) => s + Number(r.qty) * Number(r.rate), 0);
-      return `<div class="card"><div class="card-header"><div class="card-title">💶 Επιμετρήσεις</div><span class="badge badge-blue">${formatEuro(gross)}</span></div><div class="table-wrap"><table><thead><tr><th>Ζώνη</th><th>Περιγραφή</th><th>Ποσότητα</th><th>Τιμή</th><th>Σύνολο</th></tr></thead><tbody>${rows.map(m => `<tr><td>${escapeHtml(m.zone)}</td><td><strong>${escapeHtml(m.desc)}</strong></td><td>${m.qty} ${escapeHtml(m.unit)}</td><td>${formatEuro(m.rate)}</td><td><strong>${formatEuro(m.qty * m.rate)}</strong></td></tr>`).join("")}</tbody></table></div></div>`;
+      return `<div class="card"><div class="card-header"><div class="card-title">💶 Επιμετρήσεις</div></div><div class="table-wrap"><table><thead><tr><th>Ζώνη</th><th>Περιγραφή</th><th>Ποσότητα</th><th>Τιμή</th><th>Σύνολο</th></tr></thead><tbody>${rows.map(m => `<tr><td>${escapeHtml(m.zone)}</td><td><strong>${escapeHtml(m.desc)}</strong></td><td>${m.qty} ${escapeHtml(m.unit)}</td><td>${formatEuro(m.rate)}</td><td><strong>${formatEuro(m.qty * m.rate)}</strong></td></tr>`).join("")}</tbody></table></div></div>`;
     }
     function viewExtras() {
       const rows = state.extras.filter(e => isFilteredProject(e.projectId) && matchesZone(e.zone));
@@ -2224,7 +1777,7 @@
     }
     function viewProtocols() {
       const list = state.protocols.filter(pr => isFilteredProject(pr.projectId) && matchesZone(pr.zone));
-      return `<div class="card"><div class="card-header"><div class="card-title">🛡️ Πρωτόκολλα</div></div>${list.map(pr => `<div class="card" style="background:var(--surface-alt);"><strong>[${escapeHtml(pr.zone)}] ${escapeHtml(pr.title)}</strong><div style="margin-top:8px;">${pr.steps.map((st, idx) => `<div class="checklist-step"><label><input type="checkbox" ${st.done ? "checked" : ""} onchange="toggleProtocolStep('${pr.id}', ${idx}, this.checked)" /><span>${escapeHtml(st.label)}</span></label><span class="badge ${st.done ? "badge-green" : "badge-gray"}">${st.done ? "OK" : "Εκκρεμεί"}</span></div>`).join("")}</div></div>`).join("")}</div>`;
+      return `<div class="card"><div class="card-header"><div class="card-title">🛡️ Πρωτόκολλα</div></div>${list.map(pr => `<div class="card" style="background:var(--surface-alt);"><strong>${escapeHtml(pr.title)}</strong><div style="margin-top:8px;">${pr.steps.map((st, idx) => `<div class="checklist-step"><label><input type="checkbox" ${st.done ? "checked" : ""} onchange="toggleProtocolStep('${pr.id}', ${idx}, this.checked)" /><span>${escapeHtml(st.label)}</span></label></div>`).join("")}</div></div>`).join("")}</div>`;
     }
     function toggleProtocolStep(id, idx, checked) { const pr = state.protocols.find(x => x.id === id); if (pr) { pr.steps[idx].done = checked; saveState(); renderAll(); } }
     function viewDocs() {
@@ -2237,45 +1790,14 @@
     }
     function addDiaryNote(e) { e.preventDefault(); state.diary.unshift({ id: "lg_" + Date.now(), projectId: state.selectedProjectId !== "all" ? state.selectedProjectId : "p1", zone: document.getElementById("lgZone").value, date: TODAY_ISO, note: document.getElementById("lgNote").value.trim() }); saveState(); renderAll(); }
 
-    function updateWorkerRates(workerId, field, val) {
-      const w = state.workers.find(x => x.id === workerId);
-      if (!w) return;
-      w[field] = Math.max(0, Number(val) || 0);
-      saveState();
-      renderAll();
-    }
-
-    function addWorker(e) {
-      e.preventDefault();
-      const idx = state.workers.length + 1;
-      const rawPin = (document.getElementById("wkPin")?.value || "").replace(/\D/g, "").slice(0, 4);
-      const pin = rawPin.length === 4 ? rawPin : String(1000 + idx).padStart(4, "0");
-      state.workers.push({
-        id: "w_" + Date.now(),
-        code: `EMP-${String(idx).padStart(3, "0")}`,
-        pin,
-        name: document.getElementById("wkName").value.trim(),
-        role: document.getElementById("wkRole").value.trim(),
-        dailyWage: Number(document.getElementById("wkWage").value) || 80,
-        hourlyRate: Number(document.getElementById("wkHourly").value) || 10,
-        defaultProject: state.selectedProjectId !== "all" ? state.selectedProjectId : "p1",
-        defaultZone: state.zoneFilter !== "ALL" ? state.zoneFilter : "SUMMER"
-      });
-      saveState();
-      renderAll();
-    }
-
     function openReportModal() {
       const dateKey = state.attendanceDate || TODAY_ISO;
       const logs = state.qrLogs.filter(l => l.date === dateKey);
       const lines = [
-        `📋 ΗΜΕΡΗΣΙΑ ΑΝΑΦΟΡΑ ΕΡΓΟΤΑΞΙΟΥ (${formatDateGR(dateKey)})`,
-        `--- ΠΑΡΟΥΣΙΕΣ, ΜΕΤΑΚΙΝΗΣΕΙΣ & ΥΠΕΡΩΡΙΕΣ QR (${logs.length}) ---`,
+        `📋 ΗΜΕΡΗΣΙΑ ΑΝΑΦΟΡΑ (${formatDateGR(dateKey)})`,
         ...logs.map(l => {
           const w = getWorker(l.workerId);
-          const inLoc = `${getProjectShortName(l.checkInProjectId)} (${l.checkInZone})`;
-          const outLoc = l.checkOut ? `${getProjectShortName(l.checkOutProjectId)} (${l.checkOutZone})` : "Εντός";
-          return `• [${w.code}] ${w.name}: Είσοδος ${l.checkIn} @ ${inLoc} → Έξοδος ${l.checkOut || "-"} @ ${outLoc} | Υπερωρίες: ${l.overtimeHours} ώρ.`;
+          return `• ${w.name}: Είσοδος ${l.checkIn} @ ${getProjectShortName(l.checkInProjectId)} → Έξοδος ${l.checkOut || "-"} (${l.overtimeHours} ώρ. υπερ.)`;
         })
       ];
       document.getElementById("reportText").textContent = lines.join("\n");
@@ -2283,14 +1805,13 @@
     }
     function closeReportModal() { document.getElementById("reportModal").classList.remove("open"); }
     function copyReportText() { navigator.clipboard?.writeText(document.getElementById("reportText").textContent); }
-    function exportBackup() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `ergotaxio-pro-v7-backup-${TODAY_ISO}.json`; a.click(); URL.revokeObjectURL(url); }
-    function importBackup(event) { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { state = { ...safeClone(DEFAULT_STATE), ...JSON.parse(reader.result) }; ensureWorkersHavePin(); saveState(); renderAll(); } catch (err) { alert("Μη έγκυρο αρχείο JSON."); } }; reader.readAsText(file); event.target.value = ""; }
-    function resetDemoData() { if (confirm("Επαναφορά της έκδοσης v7 στις αρχικές τιμές;")) { state = safeClone(DEFAULT_STATE); ensureWorkersHavePin(); saveState(); renderAll(); } }
+    function exportBackup() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `ergotaxio-pro-v8-backup-${TODAY_ISO}.json`; a.click(); URL.revokeObjectURL(url); }
+    function importBackup(event) { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { state = { ...safeClone(DEFAULT_STATE), ...JSON.parse(reader.result) }; ensureCredentials(); saveState(); renderAll(); } catch (err) { alert("Μη έγκυρο αρχείο JSON."); } }; reader.readAsText(file); event.target.value = ""; }
     function formatEuro(val) { return (Number(val) || 0).toLocaleString("el-GR", { style: "currency", currency: "EUR", maximumFractionDigits: 2 }); }
     function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
     renderAll();
-    if (sbConfig && sbConfig.enabled) {
+    if (sbConfig && sbConfig.enabled && sbConfig.anonKey) {
       pullStateFromSupabase(false);
     }
   </script>
