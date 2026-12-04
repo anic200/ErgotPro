@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Εργοτάξιο Pro" />
-  <title>ΕΡΓΟΤΑΞΙΟ PRO v8 — Login, QR Κάρτα Εργασίας, Μετακινήσεις & Ρόλοι</title>
+  <title>ΕΡΓΟΤΑΞΙΟ PRO v9 — Login, QR Κάρτα Εργασίας, Μετακινήσεις & Ρόλοι</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -41,7 +41,6 @@
       min-height: 100vh;
     }
 
-    /* Login Screen */
     .login-screen {
       min-height: 100vh;
       display: flex;
@@ -73,7 +72,6 @@
       border-radius: 8px;
     }
 
-    /* Top Bar */
     .topbar {
       background: var(--primary);
       color: #fff;
@@ -170,7 +168,6 @@
     .btn-sm { padding: 5px 9px; font-size: 12px; }
     .btn-lg { padding: 11px 16px; font-size: 14.5px; }
 
-    /* Alerts */
     .weather-banner {
       max-width: 1440px;
       width: 100%;
@@ -193,7 +190,6 @@
     .alert-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
     .alert-info { background: var(--accent-soft); color: #0369a1; border-color: #bae6fd; }
 
-    /* Shell */
     .app-shell {
       max-width: 1440px;
       width: 100%;
@@ -247,7 +243,6 @@
 
     .main-content { min-width: 0; width: 100%; }
 
-    /* Cards & Grids */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
@@ -333,7 +328,6 @@
     }
     .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; }
 
-    /* Tables */
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -342,7 +336,6 @@
     tr.overdue-row { background: #fef2f2; }
     tr.transfer-row { background: #f5f3ff; }
 
-    /* QR & Employee Card Styles */
     .qr-card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -386,7 +379,6 @@
 
     .route-box { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
 
-    /* Gantt */
     .gantt-container {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -395,17 +387,6 @@
       background: var(--surface-alt);
     }
     .gantt-inner { min-width: 680px; padding: 12px; position: relative; }
-    .gantt-scale {
-      display: grid;
-      grid-template-columns: 185px 1fr;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border-strong);
-      padding-bottom: 6px;
-      margin-bottom: 8px;
-    }
-    .gantt-months { display: flex; justify-content: space-between; }
     .gantt-row {
       display: grid;
       grid-template-columns: 185px 1fr;
@@ -427,9 +408,7 @@
     .gantt-bar.upcoming { background: #475569; }
     .gantt-marker { position: absolute; top: 0; bottom: 0; width: 2px; z-index: 5; pointer-events: none; }
     .marker-today { background: #dc2626; }
-    .marker-demob { background: #7c3aed; }
 
-    /* Kanban */
     .kanban-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .kanban-col { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px; min-height: 200px; }
     .kanban-col-header {
@@ -440,7 +419,6 @@
     .task-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
     .task-meta { font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px; }
 
-    /* Checklist */
     .checklist-step {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px;
@@ -448,7 +426,6 @@
     }
     .checklist-step label { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
@@ -508,7 +485,7 @@
       .card { padding: 12px; }
       .kpi-value { font-size: 19px; }
       .gantt-inner { min-width: 560px; }
-      .gantt-scale, .gantt-row { grid-template-columns: 150px 1fr; }
+      .gantt-row { grid-template-columns: 150px 1fr; }
     }
 
     @media print {
@@ -522,14 +499,13 @@
 
   <div id="root"></div>
 
-  <!-- Report Modal -->
   <div class="modal-backdrop" id="reportModal">
     <div class="modal">
       <div class="modal-header">
         <h3>📲 Ημερήσια Αναφορά Εργοταξίου</h3>
         <button class="btn btn-light btn-sm" onclick="closeReportModal()">✕</button>
       </div>
-      <p class="card-subtitle" style="margin-bottom:10px;">Έτοιμο κείμενο για αποστολή σε WhatsApp / Viber ή εκτύπωση για τον Επιβλέποντα.</p>
+      <p class="card-subtitle" style="margin-bottom:10px;">Έτοιμο κείμενο για αποστολή σε WhatsApp / Viber ή εκτύπωση.</p>
       <pre class="report-box" id="reportText"></pre>
       <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;">
         <button class="btn btn-light" onclick="copyReportText()">📋 Αντιγραφή Κειμένου</button>
@@ -540,21 +516,18 @@
   </div>
 
   <script>
-    // === ΕΝΣΩΜΑΤΩΜΕΝΗ ΣΥΝΔΕΣΗ SUPABASE (v8) ===
-    // Συμπληρώστε το anon/publishable key σας εδώ ή από τις ρυθμίσεις Διαχειριστή
+    // === ΕΝΣΩΜΑΤΩΜΕΝΗ ΣΥΝΔΕΣΗ SUPABASE (v9 — ΕΤΟΙΜΗ) ===
     const EMBEDDED_SUPABASE = {
       enabled: true,
       url: "https://yznooamemsvtfwwejrk.supabase.co",
-      anonKey: "sb_publishable_49gifOClSN5k900A9Sh_-w_ZTgQdpww",
+      anonKey: "Sb_publishable_49gifOClSN5k900A9Sh_-w_ZTgQdpww",
       workspaceId: "ErgotPro-main"
     };
 
-    const SUPABASE_CONFIG_KEY = "ergotaxio_pro_v8_supabase_cfg";
-    const STORAGE_KEY = "ergotaxio_pro_v8_data";
+    const SUPABASE_CONFIG_KEY = "ergotaxio_pro_v9_supabase_cfg";
+    const STORAGE_KEY = "ergotaxio_pro_v9_data";
     const TODAY_ISO = "2026-12-02";
-    const DEMOB_ISO = "2027-03-10";
     const STANDARD_HOURS = 8;
-
     const ZONE_OPTIONS = ["ALL", "SUMMER", "GRAND", "CONNECTING", "BUILDING A", "BUILDING B", "METALLIKA"];
 
     const ALL_TABS = [
@@ -572,19 +545,9 @@
     ];
 
     const DEFAULT_STATE = {
-      session: {
-        loggedIn: false,
-        role: null, // "admin" | "foreman" | "worker"
-        userId: null,
-        username: "",
-        displayName: ""
-      },
+      session: { loggedIn: false, role: null, userId: null, username: "", displayName: "" },
       loginErrorMsg: "",
-      adminAccount: {
-        username: "admin",
-        password: "1234",
-        displayName: "Διαχειριστής (Bidos Construction)"
-      },
+      adminAccount: { username: "admin", password: "1234", displayName: "Διαχειριστής (Bidos Construction)" },
       selectedProjectId: "all",
       activeTab: "qr_attendance",
       zoneFilter: "ALL",
@@ -596,17 +559,9 @@
         { id: "f3", username: "stefanos", password: "103", name: "Στέφανος Λ. (Εργοδηγός Μεταλλικών)", defaultProject: "p4" }
       ],
       foremanPermissions: {
-        dashboard: true,
-        qr_attendance: true,
-        schedule: true,
-        tasks: true,
-        protocols: true,
-        docs: true,
-        diary: true,
-        billing: false,
-        extras: false,
-        canScanWorkers: true,
-        canEditProgress: true
+        dashboard: true, qr_attendance: true, schedule: true, tasks: true,
+        protocols: true, docs: true, diary: true, billing: false, extras: false,
+        canScanWorkers: true, canEditProgress: true
       },
       projects: [
         { id: "p1", name: "Έργο 1 — Ξενοδοχείο A (Παράρτημα 5)", shortName: "Ξενοδοχείο A", category: "Μονώσεις - Στεγανοποιήσεις", contractRef: "3200_261112_GRA", areaOrTons: "4.850 τ.μ.", budget: 145000, retentionPct: 5, advancePaid: 15000, progress: 36, status: "Ενεργό", supervisor: "Μηχ. Επίβλεψης Έργου 1" },
@@ -672,11 +627,10 @@
         { id: "d2", projectId: "p4", zone: "METALLIKA", type: "Σχέδιο", title: "Σχέδιο Κοπής & Αγκυρώσεων Μεταλλικού Σκελετού", ref: "DWG-STL-04" }
       ],
       diary: [
-        { id: "lg1", date: "2026-12-02", projectId: "p1", zone: "SUMMER", note: "Εκκίνηση βάρδιας v8 με σύνδεση Username/Password ανά ρόλο." }
+        { id: "lg1", date: "2026-12-02", projectId: "p1", zone: "SUMMER", note: "Εκκίνηση βάρδιας v9 με ενσωματωμένες ρυθμίσεις." }
       ]
     };
 
-    // PWA Manifest Injection
     (function setupPwaManifest() {
       try {
         const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f172a"/><rect x="24" y="24" width="144" height="144" rx="24" fill="#0284c7"/><text x="96" y="114" font-family="Arial, sans-serif" font-size="64" font-weight="bold" fill="#ffffff" text-anchor="middle">EP</text></svg>`;
@@ -695,7 +649,6 @@
         mLink.rel = "manifest";
         mLink.href = URL.createObjectURL(blob);
         document.head.appendChild(mLink);
-
         const aLink = document.createElement("link");
         aLink.rel = "apple-touch-icon";
         aLink.href = iconUrl;
@@ -709,9 +662,9 @@
         const saved = raw ? JSON.parse(raw) : {};
         return {
           enabled: saved.enabled ?? EMBEDDED_SUPABASE.enabled,
-          url: (saved.url || EMBEDDED_SUPABASE.url || "").trim(),
-          anonKey: (saved.anonKey || EMBEDDED_SUPABASE.anonKey || "").trim(),
-          workspaceId: (saved.workspaceId || EMBEDDED_SUPABASE.workspaceId || "ErgotPro-main").trim()
+          url: (saved.url || EMBEDDED_SUPABASE.url).trim(),
+          anonKey: (saved.anonKey || EMBEDDED_SUPABASE.anonKey).trim(),
+          workspaceId: (saved.workspaceId || EMBEDDED_SUPABASE.workspaceId).trim()
         };
       } catch (e) {
         return { ...EMBEDDED_SUPABASE };
@@ -723,7 +676,7 @@
     }
 
     let sbConfig = loadSupabaseConfig();
-    let cloudStatusText = sbConfig.anonKey ? "🟢 Έτοιμο για Supabase" : "🟡 Τοπική μνήμη (Βάλτε anon/publishable key)";
+    let cloudStatusText = "🟡 Τοπική αποθήκευση (αναμονή βάσης)";
 
     async function pushStateToSupabase(showToast = false) {
       if (!sbConfig.enabled || !sbConfig.url || !sbConfig.anonKey) return;
@@ -738,18 +691,14 @@
             "Content-Type": "application/json",
             "Prefer": "resolution=merge-duplicates,return=representation"
           },
-          body: JSON.stringify([{
-            workspace_id: wsId,
-            state_json: state,
-            updated_at: new Date().toISOString()
-          }])
+          body: JSON.stringify([{ workspace_id: wsId, state_json: state, updated_at: new Date().toISOString() }])
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         cloudStatusText = "🟢 Συγχρονισμένο με Supabase";
         if (showToast) alert("✅ Αποθηκεύτηκε στη Supabase!");
       } catch (err) {
-        cloudStatusText = "🟡 Εκκρεμεί συγχρονισμός";
-        if (showToast) alert("⚠️ Σφάλμα αποστολής: " + err.message);
+        cloudStatusText = "🟡 Τοπική μνήμη (εκτός σύνδεσης / έλεγχος βάσης)";
+        if (showToast) alert("ℹ️ Αποθηκεύτηκε τοπικά στη συσκευή. Η βάση Supabase δεν απάντησε (" + err.message + ").");
       }
     }
 
@@ -766,7 +715,7 @@
             "Content-Type": "application/json"
           }
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
         if (Array.isArray(rows) && rows.length > 0 && rows[0].state_json) {
           const prevSession = { ...state.session };
@@ -780,29 +729,31 @@
           };
           ensureCredentials();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          cloudStatusText = "🟢 Φορτώθηκε από Supabase";
+          cloudStatusText = "🟢 Συγχρονισμένο με Supabase";
           renderAll();
           if (showToast) alert("✅ Φορτώθηκαν τα δεδομένα από τη Supabase!");
-        } else if (showToast) {
-          alert("ℹ️ Δεν βρέθηκε αποθηκευμένη κατάσταση ακόμη στη βάση.");
+        } else {
+          cloudStatusText = "🟢 Συνδεδεμένο (έτοιμο για αποστολή)";
+          if (showToast) alert("ℹ️ Δεν υπάρχουν ακόμη δεδομένα στη βάση. Πατήστε «Αποστολή» για να ανεβάσετε τα τωρινά.");
         }
       } catch (err) {
-        cloudStatusText = "🔴 Σφάλμα σύνδεσης Supabase";
-        if (showToast) alert("❌ Σφάλμα Supabase: " + err.message);
+        cloudStatusText = "🟡 Τοπική μνήμη";
+        if (showToast) alert("ℹ️ Χρήση τοπικής μνήμης (" + err.message + ").");
       }
     }
 
     function saveSupabaseSettingsFromUI() {
-      const urlVal = (document.getElementById("sbUrlInput")?.value || "").trim();
-      const keyVal = (document.getElementById("sbKeyInput")?.value || "").trim();
-      const wsVal = (document.getElementById("sbWsInput")?.value || "ErgotPro-main").trim() || "ErgotPro-main";
+      const urlVal = (document.getElementById("sbUrlInput")?.value || EMBEDDED_SUPABASE.url).trim();
+      const keyVal = (document.getElementById("sbKeyInput")?.value || EMBEDDED_SUPABASE.anonKey).trim();
+      const wsVal = (document.getElementById("sbWsInput")?.value || EMBEDDED_SUPABASE.workspaceId).trim() || "ErgotPro-main";
       const enabledVal = Boolean(document.getElementById("sbEnabledCheckbox")?.checked);
       sbConfig = { enabled: enabledVal, url: urlVal, anonKey: keyVal, workspaceId: wsVal };
       saveSupabaseConfig(sbConfig);
-      if (sbConfig.enabled && sbConfig.anonKey) {
+      saveState();
+      if (sbConfig.enabled) {
         pullStateFromSupabase(true);
       } else {
-        cloudStatusText = sbConfig.anonKey ? "Ανενεργό" : "🟡 Λείπει το anon/publishable key";
+        cloudStatusText = "Τοπική μνήμη";
         renderAll();
       }
     }
@@ -863,13 +814,7 @@
       const p = String(passwordRaw || "").trim();
 
       if (u === String(state.adminAccount.username).toLowerCase() && p === String(state.adminAccount.password)) {
-        state.session = {
-          loggedIn: true,
-          role: "admin",
-          userId: "admin",
-          username: state.adminAccount.username,
-          displayName: state.adminAccount.displayName || "Διαχειριστής"
-        };
+        state.session = { loggedIn: true, role: "admin", userId: "admin", username: state.adminAccount.username, displayName: state.adminAccount.displayName || "Διαχειριστής" };
         state.activeTab = "dashboard";
         state.loginErrorMsg = "";
         saveState();
@@ -879,13 +824,7 @@
 
       const fm = (state.foremen || []).find(x => String(x.username || "").toLowerCase() === u && String(x.password || "") === p);
       if (fm) {
-        state.session = {
-          loggedIn: true,
-          role: "foreman",
-          userId: fm.id,
-          username: fm.username,
-          displayName: fm.name
-        };
+        state.session = { loggedIn: true, role: "foreman", userId: fm.id, username: fm.username, displayName: fm.name };
         const allowed = getAllowedTabsForRole();
         state.activeTab = allowed.some(t => t.id === "qr_attendance") ? "qr_attendance" : (allowed[0]?.id || "dashboard");
         state.loginErrorMsg = "";
@@ -896,13 +835,7 @@
 
       const wk = (state.workers || []).find(x => String(x.username || "").toLowerCase() === u && String(x.password || "") === p);
       if (wk) {
-        state.session = {
-          loggedIn: true,
-          role: "worker",
-          userId: wk.id,
-          username: wk.username,
-          displayName: wk.name
-        };
+        state.session = { loggedIn: true, role: "worker", userId: wk.id, username: wk.username, displayName: wk.name };
         state.activeTab = "my_card";
         state.loginErrorMsg = "";
         saveState();
@@ -910,7 +843,7 @@
         return;
       }
 
-      state.loginErrorMsg = "❌ Λάθος Username ή Password. Ελέγξτε τα στοιχεία σας.";
+      state.loginErrorMsg = "❌ Λάθος Username ή Password.";
       renderAll();
     }
 
@@ -932,26 +865,13 @@
     function getAllowedTabsForRole() {
       const role = state.session.role;
       if (role === "worker") return ALL_TABS.filter(t => t.id === "my_card");
-      if (role === "foreman") {
-        return ALL_TABS.filter(t => t.id !== "my_card" && t.id !== "roles_settings" && !!state.foremanPermissions[t.id]);
-      }
+      if (role === "foreman") return ALL_TABS.filter(t => t.id !== "my_card" && t.id !== "roles_settings" && !!state.foremanPermissions[t.id]);
       return ALL_TABS.filter(t => t.id !== "my_card");
     }
 
-    function parseDate(iso) {
-      const [y, m, d] = iso.split("-").map(Number);
-      return new Date(Date.UTC(y, m - 1, d));
-    }
-
-    function formatDateGR(iso) {
-      if (!iso) return "-";
-      const [y, m, d] = iso.split("-");
-      return `${d}/${m}/${y}`;
-    }
-
-    function daysDiff(isoA, isoB) {
-      return Math.round((parseDate(isoA) - parseDate(isoB)) / (1000 * 60 * 60 * 24));
-    }
+    function parseDate(iso) { const [y, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); }
+    function formatDateGR(iso) { if (!iso) return "-"; const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; }
+    function daysDiff(isoA, isoB) { return Math.round((parseDate(isoA) - parseDate(isoB)) / (1000 * 60 * 60 * 24)); }
 
     function calcHoursBetween(tIn, tOut) {
       if (!tIn || !tOut) return { total: 0, regular: 0, overtime: 0 };
@@ -972,34 +892,20 @@
 
     function generateQrSvg(text, size = 128) {
       let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      const grid = 21;
-      const cell = size / grid;
+      for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+      const grid = 21, cell = size / grid;
       let rects = "";
       function isFinder(r, c) {
-        const inTL = r < 7 && c < 7;
-        const inTR = r < 7 && c >= grid - 7;
-        const inBL = r >= grid - 7 && c < 7;
+        const inTL = r < 7 && c < 7, inTR = r < 7 && c >= grid - 7, inBL = r >= grid - 7 && c < 7;
         if (!inTL && !inTR && !inBL) return null;
-        const lr = r >= grid - 7 ? r - (grid - 7) : r;
-        const lc = c >= grid - 7 ? c - (grid - 7) : c;
-        if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
-        if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
-        return false;
+        const lr = r >= grid - 7 ? r - (grid - 7) : r, lc = c >= grid - 7 ? c - (grid - 7) : c;
+        return (lr === 0 || lr === 6 || lc === 0 || lc === 6) || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
       }
       let seed = hash >>> 0;
       for (let r = 0; r < grid; r++) {
         for (let c = 0; c < grid; c++) {
           const finder = isFinder(r, c);
-          let on = false;
-          if (finder !== null) on = finder;
-          else {
-            seed = (seed * 1664525 + 1013904223) >>> 0;
-            on = ((seed >>> 24) & 1) === 1;
-          }
+          let on = finder !== null ? finder : (((seed = (seed * 1664525 + 1013904223) >>> 0) >>> 24) & 1) === 1;
           if (on) rects += `<rect x="${(c * cell).toFixed(2)}" y="${(r * cell).toFixed(2)}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}" fill="#0f172a"/>`;
         }
       }
@@ -1015,94 +921,52 @@
       return { key: "active", label: "Σε Εξέλιξη", badgeClass: "badge-blue", rowClass: "" };
     }
 
-    function getProjectShortName(id) {
-      if (!id) return "-";
-      const p = state.projects.find(x => x.id === id);
-      return p ? (p.shortName || p.name) : id;
-    }
-
-    function getWorker(id) {
-      return state.workers.find(w => w.id === id) || state.workers[0];
-    }
-
-    function getCurrentForeman() {
-      return state.foremen.find(f => f.id === state.session.userId) || state.foremen[0];
-    }
-
+    function getProjectShortName(id) { if (!id) return "-"; const p = state.projects.find(x => x.id === id); return p ? (p.shortName || p.name) : id; }
+    function getWorker(id) { return state.workers.find(w => w.id === id) || state.workers[0]; }
+    function getCurrentForeman() { return state.foremen.find(f => f.id === state.session.userId) || state.foremen[0]; }
     function getCurrentActorLabel() {
       if (state.session.role === "foreman") return getCurrentForeman().name;
       if (state.session.role === "worker") return `Αυτοσκανάρισμα QR (${getWorker(state.session.userId).name})`;
       return state.session.displayName || "Διαχειριστής";
     }
-
-    function isTransferredShift(log) {
-      return Boolean(
-        log.checkOutProjectId &&
-        (log.checkInProjectId !== log.checkOutProjectId ||
-         (log.checkOutBy && log.checkInBy !== log.checkOutBy))
-      );
-    }
-
-    function logMatchesProjectFilter(log) {
-      if (state.selectedProjectId === "all") return true;
-      return log.checkInProjectId === state.selectedProjectId || log.checkOutProjectId === state.selectedProjectId;
-    }
-
-    function logMatchesZoneFilter(log) {
-      if (state.zoneFilter === "ALL") return true;
-      return log.checkInZone === state.zoneFilter || log.checkOutZone === state.zoneFilter;
-    }
-
-    function isFilteredProject(projectId) {
-      return state.selectedProjectId === "all" || state.selectedProjectId === projectId;
-    }
-
-    function matchesZone(zone) {
-      return state.zoneFilter === "ALL" || zone === state.zoneFilter;
-    }
+    function isTransferredShift(log) { return Boolean(log.checkOutProjectId && (log.checkInProjectId !== log.checkOutProjectId || (log.checkOutBy && log.checkInBy !== log.checkOutBy))); }
+    function logMatchesProjectFilter(log) { return state.selectedProjectId === "all" || log.checkInProjectId === state.selectedProjectId || log.checkOutProjectId === state.selectedProjectId; }
+    function logMatchesZoneFilter(log) { return state.zoneFilter === "ALL" || log.checkInZone === state.zoneFilter || log.checkOutZone === state.zoneFilter; }
+    function isFilteredProject(projectId) { return state.selectedProjectId === "all" || state.selectedProjectId === projectId; }
+    function matchesZone(zone) { return state.zoneFilter === "ALL" || zone === state.zoneFilter; }
 
     function renderAll() {
       const root = document.getElementById("root");
-      if (!state.session.loggedIn) {
-        root.innerHTML = renderLoginScreen();
-        return;
-      }
-
+      if (!state.session.loggedIn) { root.innerHTML = renderLoginScreen(); return; }
       const role = state.session.role;
       const roleBadge = role === "admin" ? "👑 Διαχειριστής" : (role === "foreman" ? "👷‍♂️ Εργοδηγός" : "🪪 Εργαζόμενος");
       const allowedTabs = getAllowedTabsForRole();
-      if (!allowedTabs.some(t => t.id === state.activeTab)) {
-        state.activeTab = allowedTabs[0]?.id || "dashboard";
-      }
+      if (!allowedTabs.some(t => t.id === state.activeTab)) state.activeTab = allowedTabs[0]?.id || "dashboard";
 
       root.innerHTML = `
         <header class="topbar">
           <div class="topbar-inner">
             <div class="brand">
-              <div class="brand-badge">EP v8</div>
+              <div class="brand-badge">EP v9</div>
               <div>
                 <h1>ΕΡΓΟΤΑΞΙΟ PRO</h1>
                 <span>${escapeHtml(state.session.displayName)} (${escapeHtml(state.session.username)})</span>
               </div>
             </div>
-
             <div class="topbar-controls no-print">
               <span class="user-chip">${roleBadge}</span>
-
               ${role !== "worker" ? `
-                <select id="projectSelect" title="Επιλογή Έργου" onchange="onProjectChange(this.value)">
+                <select id="projectSelect" onchange="onProjectChange(this.value)">
                   <option value="all">🏗️ Όλα τα Έργα (${state.projects.length})</option>
                   ${state.projects.map(p => `<option value="${p.id}" ${state.selectedProjectId === p.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
                 </select>
               ` : ""}
-
-              <select id="weatherSelect" title="Καιρικές Συνθήκες" onchange="onWeatherChange(this.value)">
+              <select id="weatherSelect" onchange="onWeatherChange(this.value)">
                 <option value="clear" ${state.weather === "clear" ? "selected" : ""}>☀️ Αίθριος</option>
                 <option value="humidity" ${state.weather === "humidity" ? "selected" : ""}>💧 Υγρασία</option>
                 <option value="rain" ${state.weather === "rain" ? "selected" : ""}>🌧️ Βροχή</option>
                 <option value="wind" ${state.weather === "wind" ? "selected" : ""}>💨 Άνεμος</option>
               </select>
-
               ${role !== "worker" ? `<button class="btn btn-primary btn-sm" onclick="openReportModal()">📲 Αναφορά</button>` : ""}
               ${role === "admin" ? `
                 <button class="btn btn-dark btn-sm" onclick="exportBackup()">💾 Backup</button>
@@ -1119,9 +983,7 @@
         <div class="app-shell">
           <aside class="sidebar no-print">
             <nav class="nav-list">
-              ${allowedTabs.map(t => `
-                <button class="nav-btn ${state.activeTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">${t.label}</button>
-              `).join("")}
+              ${allowedTabs.map(t => `<button class="nav-btn ${state.activeTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">${t.label}</button>`).join("")}
             </nav>
             <div class="sidebar-meta">
               <div><strong>Ημερομηνία:</strong> ${formatDateGR(TODAY_ISO)}</div>
@@ -1129,7 +991,6 @@
               <div style="margin-top:4px;">${escapeHtml(cloudStatusText)}</div>
             </div>
           </aside>
-
           <main class="main-content">${buildMainViewHtml()}</main>
         </div>
       `;
@@ -1140,29 +1001,24 @@
         <div class="login-screen">
           <div class="login-card">
             <div class="login-brand">
-              <div class="brand-badge">EP v8</div>
+              <div class="brand-badge">EP v9</div>
               <div>
                 <h2 style="font-size:18px; font-weight:800;">ΕΡΓΟΤΑΞΙΟ PRO</h2>
-                <span style="font-size:12px; color:var(--text-muted);">Σύνδεση με Username & Password ανά Ρόλο</span>
+                <span style="font-size:12px; color:var(--text-muted);">Σύνδεση με Username & Password</span>
               </div>
             </div>
-
             <form onsubmit="handleLoginSubmit(event)">
               <div class="form-group" style="margin-bottom:12px;">
-                <label for="loginUsername">Όνομα Χρήστη (Username)</label>
+                <label for="loginUsername">Username</label>
                 <input type="text" id="loginUsername" placeholder="π.χ. admin ή giorgos ή nikos" autocomplete="username" required />
               </div>
-
               <div class="form-group" style="margin-bottom:14px;">
-                <label for="loginPassword">Κωδικός Πρόσβασης (Password)</label>
+                <label for="loginPassword">Password</label>
                 <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required />
               </div>
-
               ${state.loginErrorMsg ? `<div style="color:var(--danger); font-size:12.5px; font-weight:700; margin-bottom:12px;">${escapeHtml(state.loginErrorMsg)}</div>` : ""}
-
-              <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">🔐 Είσοδος στην Εφαρμογή</button>
+              <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">🔐 Είσοδος</button>
             </form>
-
             <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); font-size:11.5px; color:var(--text-muted);">
               <div><strong>Διαχειριστής:</strong> <code>${escapeHtml(state.adminAccount.username)}</code> / <code>${escapeHtml(state.adminAccount.password)}</code></div>
               <div><strong>Εργοδηγοί:</strong> <code>giorgos</code>, <code>christos</code>, <code>stefanos</code></div>
@@ -1173,24 +1029,14 @@
       `;
     }
 
-    function handleLoginSubmit(e) {
-      e.preventDefault();
-      const u = document.getElementById("loginUsername")?.value || "";
-      const p = document.getElementById("loginPassword")?.value || "";
-      authenticateUser(u, p);
-    }
-
+    function handleLoginSubmit(e) { e.preventDefault(); authenticateUser(document.getElementById("loginUsername")?.value, document.getElementById("loginPassword")?.value); }
     function onProjectChange(val) { state.selectedProjectId = val; saveState(); renderAll(); }
     function onWeatherChange(val) { state.weather = val; saveState(); renderAll(); }
     function switchTab(tab) { stopScanner(); state.activeTab = tab; saveState(); renderAll(); }
     function setZoneFilter(z) { state.zoneFilter = z; saveState(); renderAll(); }
 
     function renderZoneFilterBar() {
-      return `
-        <div class="filter-pills">
-          ${ZONE_OPTIONS.map(z => `<button class="pill ${state.zoneFilter === z ? "active" : ""}" onclick="setZoneFilter('${z}')">${z === "ALL" ? "Όλες οι Ζώνες" : z}</button>`).join("")}
-        </div>
-      `;
+      return `<div class="filter-pills">${ZONE_OPTIONS.map(z => `<button class="pill ${state.zoneFilter === z ? "active" : ""}" onclick="setZoneFilter('${z}')">${z === "ALL" ? "Όλες οι Ζώνες" : z}</button>`).join("")}</div>`;
     }
 
     function buildAlertsHtml() {
@@ -1198,10 +1044,7 @@
       if (state.weather === "rain") alerts.push({ type: "alert-danger", text: "🌧️ ΒΡΟΧΗ: Προσοχή σε εξωτερικές στεγανοποιήσεις και εργασίες ύψους." });
       else if (state.weather === "humidity") alerts.push({ type: "alert-warning", text: "💧 ΥΓΡΑΣΙΑ: Ελέγξτε την υγρασία υποστρώματος πριν την εφαρμογή." });
       else if (state.weather === "wind") alerts.push({ type: "alert-warning", text: "💨 ΙΣΧΥΡΟΣ ΑΝΕΜΟΣ: Προσοχή σε ανυψώσεις & μεταλλικά στοιχεία." });
-
-      if (state.session.role === "foreman") {
-        alerts.push({ type: "alert-info", text: `👷‍♂️ Συνδεδεμένος ως Εργοδηγός (${state.session.displayName}).` });
-      }
+      if (state.session.role === "foreman") alerts.push({ type: "alert-info", text: `👷‍♂️ Εργοδηγός: ${state.session.displayName}` });
       return alerts.map(a => `<div class="alert-box ${a.type}"><span>${escapeHtml(a.text)}</span></div>`).join("");
     }
 
@@ -1222,7 +1065,6 @@
       }
     }
 
-    /* ================= QR & TRANSFERS ================= */
     function viewQrAttendance() {
       const isAdmin = state.session.role === "admin";
       const canScan = isAdmin || state.foremanPermissions.canScanWorkers;
@@ -1231,32 +1073,21 @@
       const allFilteredLogs = state.qrLogs.filter(l => logMatchesProjectFilter(l) && logMatchesZoneFilter(l));
       const transferredCount = dayLogs.filter(isTransferredShift).length;
       const totalDayOvertime = dayLogs.reduce((s, l) => s + Number(l.overtimeHours || 0), 0);
-
       let totalDayLaborCost = 0;
       dayLogs.forEach(l => {
         const w = getWorker(l.workerId);
         const hrs = l.totalHours > 0 ? l.totalHours : STANDARD_HOURS;
-        const reg = Math.min(STANDARD_HOURS, hrs);
-        const ot = Math.max(0, hrs - STANDARD_HOURS);
-        totalDayLaborCost += (reg / STANDARD_HOURS) * Number(w.dailyWage || 0) + ot * Number(w.hourlyRate || 0);
+        totalDayLaborCost += (Math.min(STANDARD_HOURS, hrs) / STANDARD_HOURS) * Number(w.dailyWage || 0) + Math.max(0, hrs - STANDARD_HOURS) * Number(w.hourlyRate || 0);
       });
-
-      const defaultScannerProj = state.session.role === "foreman"
-        ? getCurrentForeman().defaultProject
-        : (state.selectedProjectId !== "all" ? state.selectedProjectId : "p1");
+      const defaultScannerProj = state.session.role === "foreman" ? getCurrentForeman().defaultProject : (state.selectedProjectId !== "all" ? state.selectedProjectId : "p1");
 
       return `
         <div class="card">
           <div class="card-header">
-            <div>
-              <div class="card-title">🪪 Κάρτα Εργασίας QR, Μετακινήσεις Εργοταξίων & Υπερωρίες</div>
-              <div class="card-subtitle">Ενιαία ημερήσια βάρδια με Check-In / Check-Out ακόμη και σε διαφορετικό εργοτάξιο</div>
-            </div>
+            <div><div class="card-title">🪪 Κάρτα Εργασίας QR, Μετακινήσεις & Υπερωρίες</div></div>
             <input type="date" value="${dateKey}" onchange="changeAttendanceDate(this.value)" />
           </div>
-
           <div style="margin-bottom:14px;">${renderZoneFilterBar()}</div>
-
           <div class="kpi-grid">
             <div class="kpi-card"><div class="kpi-label">Παρουσίες Ημέρας</div><div class="kpi-value">${dayLogs.length} / ${state.workers.length}</div></div>
             <div class="kpi-card"><div class="kpi-label">Μετακινήσεις</div><div class="kpi-value" style="color:var(--purple);">${transferredCount}</div></div>
@@ -1267,7 +1098,7 @@
           ${canScan ? `
             <div class="scanner-box">
               <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-                <strong>📷 Σταθμός Σκαναρίσματος QR (${escapeHtml(getCurrentActorLabel())})</strong>
+                <strong>📷 Σταθμός QR (${escapeHtml(getCurrentActorLabel())})</strong>
                 <div style="display:flex; gap:6px;">
                   <button class="btn btn-primary btn-sm" onclick="startCameraScanner()">📷 Κάμερα QR</button>
                   <button class="btn btn-light btn-sm" onclick="stopScanner()">⏹️ Διακοπή</button>
@@ -1276,65 +1107,29 @@
               <video id="qrVideo" playsinline autoplay muted></video>
               <div id="scannerStatus" style="font-size:12px; color:#0369a1; margin-top:6px; font-weight:600;"></div>
               <div class="form-grid" style="margin-top:10px; margin-bottom:0;">
-                <div class="form-group">
-                  <label>Εργαζόμενος</label>
-                  <select id="scanWorkerId">
-                    ${state.workers.map(w => `<option value="${w.id}">${escapeHtml(w.code)} — ${escapeHtml(w.name)}</option>`).join("")}
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Εργοτάξιο</label>
-                  <select id="scanProjectId">
-                    ${state.projects.map(p => `<option value="${p.id}" ${defaultScannerProj === p.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Ζώνη</label>
-                  <select id="scanZone">
-                    ${ZONE_OPTIONS.filter(z => z !== "ALL").map(z => `<option value="${z}">${z}</option>`).join("")}
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Ώρα</label>
-                  <input type="time" id="scanTime" value="${getCurrentTimeHHMM()}" />
-                </div>
-                <div class="form-group" style="justify-content:flex-end;">
-                  <button type="button" class="btn btn-success" onclick="manualPunchAction()">✅ Χτύπημα Κάρτας QR</button>
-                </div>
+                <div class="form-group"><label>Εργαζόμενος</label><select id="scanWorkerId">${state.workers.map(w => `<option value="${w.id}">${escapeHtml(w.code)} — ${escapeHtml(w.name)}</option>`).join("")}</select></div>
+                <div class="form-group"><label>Εργοτάξιο</label><select id="scanProjectId">${state.projects.map(p => `<option value="${p.id}" ${defaultScannerProj === p.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}</select></div>
+                <div class="form-group"><label>Ζώνη</label><select id="scanZone">${ZONE_OPTIONS.filter(z => z !== "ALL").map(z => `<option value="${z}">${z}</option>`).join("")}</select></div>
+                <div class="form-group"><label>Ώρα</label><input type="time" id="scanTime" value="${getCurrentTimeHHMM()}" /></div>
+                <div class="form-group" style="justify-content:flex-end;"><button type="button" class="btn btn-success" onclick="manualPunchAction()">✅ Χτύπημα QR</button></div>
               </div>
             </div>
           ` : ""}
 
           <div class="table-wrap" style="margin-bottom:18px;">
             <table>
-              <thead>
-                <tr>
-                  <th>Ημ/νία</th><th>Εργαζόμενος</th><th>Είσοδος</th><th>Έξοδος</th><th>Διαδρομή</th><th>Σύνολο</th><th>Υπερωρίες</th>${isAdmin ? "<th>Ενέργεια</th>" : ""}
-                </tr>
-              </thead>
+              <thead><tr><th>Ημ/νία</th><th>Εργαζόμενος</th><th>Είσοδος</th><th>Έξοδος</th><th>Διαδρομή</th><th>Σύνολο</th><th>Υπερωρίες</th>${isAdmin ? "<th>Ενέργεια</th>" : ""}</tr></thead>
               <tbody>
-                ${dayLogs.length === 0 ? `<tr><td colspan="${isAdmin ? 8 : 7}" style="text-align:center; color:var(--text-muted);">Δεν υπάρχουν καταγραφές για αυτή την ημερομηνία.</td></tr>` : ""}
+                ${dayLogs.length === 0 ? `<tr><td colspan="${isAdmin ? 8 : 7}" style="text-align:center; color:var(--text-muted);">Δεν υπάρχουν καταγραφές.</td></tr>` : ""}
                 ${dayLogs.map(log => {
                   const w = getWorker(log.workerId);
                   const moved = isTransferredShift(log);
                   return `
                     <tr class="${moved ? "transfer-row" : ""}">
                       <td>${formatDateGR(log.date)}</td>
-                      <td><strong>${escapeHtml(w.name)}</strong> <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(w.code)}</div></td>
-                      <td>
-                        <div class="route-box">
-                          <span><strong>${escapeHtml(log.checkIn)}</strong> • <span class="badge badge-blue">${escapeHtml(getProjectShortName(log.checkInProjectId))} (${escapeHtml(log.checkInZone)})</span></span>
-                          <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(log.checkInBy || "")}</span>
-                        </div>
-                      </td>
-                      <td>
-                        ${log.checkOut ? `
-                          <div class="route-box">
-                            <span><strong>${escapeHtml(log.checkOut)}</strong> • <span class="badge ${moved ? "badge-purple" : "badge-green"}">${escapeHtml(getProjectShortName(log.checkOutProjectId))} (${escapeHtml(log.checkOutZone)})</span></span>
-                            <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(log.checkOutBy || "")}</span>
-                          </div>
-                        ` : `<span class="badge badge-amber">Εντός Εργοταξίου</span>`}
-                      </td>
+                      <td><strong>${escapeHtml(w.name)}</strong></td>
+                      <td><div class="route-box"><span><strong>${escapeHtml(log.checkIn)}</strong> • <span class="badge badge-blue">${escapeHtml(getProjectShortName(log.checkInProjectId))} (${escapeHtml(log.checkInZone)})</span></span><span style="font-size:11px; color:var(--text-muted);">${escapeHtml(log.checkInBy || "")}</span></div></td>
+                      <td>${log.checkOut ? `<div class="route-box"><span><strong>${escapeHtml(log.checkOut)}</strong> • <span class="badge ${moved ? "badge-purple" : "badge-green"}">${escapeHtml(getProjectShortName(log.checkOutProjectId))} (${escapeHtml(log.checkOutZone)})</span></span><span style="font-size:11px; color:var(--text-muted);">${escapeHtml(log.checkOutBy || "")}</span></div>` : `<span class="badge badge-amber">Εντός</span>`}</td>
                       <td>${moved ? `<span class="badge badge-purple">🔄 Μετακίνηση</span>` : (log.checkOut ? `<span class="badge badge-gray">Ίδιο Έργο</span>` : `<span class="badge badge-blue">Σε εξέλιξη</span>`)}</td>
                       <td>${log.totalHours > 0 ? `<strong>${log.totalHours} ώρ.</strong>` : "-"}</td>
                       <td>${log.overtimeHours > 0 ? `<span class="badge badge-amber">+${log.overtimeHours} ώρ.</span>` : "0 ώρ."}</td>
@@ -1380,48 +1175,31 @@
       return `
         <div class="card">
           <div class="card-header">
-            <div>
-              <div class="card-title">📱 Η Κάρτα Εργασίας μου — ${escapeHtml(w.name)} (${escapeHtml(w.code)})</div>
-              <div class="card-subtitle">${escapeHtml(w.role)}</div>
-            </div>
-            <span class="badge badge-green">Συνδεδεμένος Χρήστης</span>
+            <div><div class="card-title">📱 Η Κάρτα Εργασίας μου — ${escapeHtml(w.name)} (${escapeHtml(w.code)})</div><div class="card-subtitle">${escapeHtml(w.role)}</div></div>
+            <span class="badge badge-green">Ενεργό Προφίλ</span>
           </div>
-
           <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-label">Ημέρες Εργασίας</div><div class="kpi-value">${totalDays}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Ημέρες</div><div class="kpi-value">${totalDays}</div></div>
             <div class="kpi-card"><div class="kpi-label">Κανονικές Ώρες</div><div class="kpi-value">${totalRegular.toFixed(1)} ώρ.</div></div>
             <div class="kpi-card"><div class="kpi-label">Υπερωρίες</div><div class="kpi-value" style="color:var(--warning);">${totalOvertime.toFixed(1)} ώρ.</div></div>
           </div>
-
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:16px; margin-bottom:18px;">
             <div class="qr-badge-card">
               <div style="font-weight:700;">Το QR Code μου</div>
               <div class="qr-svg-wrap">${generateQrSvg(`ERGOTAXIO:${w.code}:${w.id}`, 145)}</div>
               <span class="badge badge-blue">${escapeHtml(w.code)}</span>
             </div>
-
             <div class="scanner-box" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
               <div>
                 <div style="font-weight:800; margin-bottom:6px;">📲 Καταγραφή Εισόδου / Εξόδου</div>
-                <div class="form-group" style="margin-bottom:10px;">
-                  <label>Εργοτάξιο</label>
-                  <select id="empScanProject">
-                    ${state.projects.map(p => `<option value="${p.id}" ${w.defaultProject === p.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
-                  </select>
-                </div>
-                <div class="form-group" style="margin-bottom:10px;">
-                  <label>Ζώνη</label>
-                  <select id="empScanZone">
-                    ${ZONE_OPTIONS.filter(z => z !== "ALL").map(z => `<option value="${z}" ${w.defaultZone === z ? "selected" : ""}>${z}</option>`).join("")}
-                  </select>
-                </div>
+                <div class="form-group" style="margin-bottom:10px;"><label>Εργοτάξιο</label><select id="empScanProject">${state.projects.map(p => `<option value="${p.id}" ${w.defaultProject === p.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}</select></div>
+                <div class="form-group" style="margin-bottom:10px;"><label>Ζώνη</label><select id="empScanZone">${ZONE_OPTIONS.filter(z => z !== "ALL").map(z => `<option value="${z}" ${w.defaultZone === z ? "selected" : ""}>${z}</option>`).join("")}</select></div>
               </div>
               <button class="btn ${todayOpenLog ? "btn-warning" : "btn-primary"} btn-lg" onclick="employeeSelfQrPunch('${w.id}')">
                 ${todayOpenLog ? `⏹️ QR ΕΞΟΔΟΥ (${getCurrentTimeHHMM()})` : `▶️ QR ΕΙΣΟΔΟΥ (${getCurrentTimeHHMM()})`}
               </button>
             </div>
           </div>
-
           <div class="table-wrap">
             <table>
               <thead><tr><th>Ημερομηνία</th><th>Είσοδος</th><th>Έξοδος</th><th>Ώρες</th><th>Υπερωρίες</th></tr></thead>
@@ -1442,7 +1220,6 @@
       `;
     }
 
-    /* ================= ROLES, USERS & SUPABASE (ADMIN) ================= */
     function viewRolesSettings() {
       const p = state.foremanPermissions;
       const items = [
@@ -1461,31 +1238,17 @@
 
       return `
         <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">🔑 Στοιχεία Πρόσβασης (Username & Password) Διαχειριστή, Εργοδηγών & Εργαζομένων</div>
-              <div class="card-subtitle">Κάθε χρήστης μπαίνει με το δικό του Username και Password απευθείας στον ρόλο του</div>
-            </div>
-          </div>
-
+          <div class="card-header"><div class="card-title">🔑 Στοιχεία Πρόσβασης (Username & Password)</div></div>
           <div class="form-grid" style="background:var(--surface-alt); padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
-            <div class="form-group">
-              <label>Admin Username</label>
-              <input type="text" id="admUserInput" value="${escapeHtml(state.adminAccount.username)}" />
-            </div>
-            <div class="form-group">
-              <label>Admin Password</label>
-              <input type="text" id="admPassInput" value="${escapeHtml(state.adminAccount.password)}" />
-            </div>
-            <div class="form-group" style="justify-content:flex-end;">
-              <button type="button" class="btn btn-primary" onclick="saveAdminCredentials()">💾 Αποθήκευση Admin</button>
-            </div>
+            <div class="form-group"><label>Admin Username</label><input type="text" id="admUserInput" value="${escapeHtml(state.adminAccount.username)}" /></div>
+            <div class="form-group"><label>Admin Password</label><input type="text" id="admPassInput" value="${escapeHtml(state.adminAccount.password)}" /></div>
+            <div class="form-group" style="justify-content:flex-end;"><button type="button" class="btn btn-primary" onclick="saveAdminCredentials()">💾 Αποθήκευση Admin</button></div>
           </div>
 
           <div class="card-title" style="font-size:14px; margin-bottom:8px;">👷‍♂️ Εργοδηγοί</div>
           <div class="table-wrap" style="margin-bottom:16px;">
             <table>
-              <thead><tr><th>Ονοματεπώνυμο</th><th>Username</th><th>Password</th><th>Ενέργεια</th></tr></thead>
+              <thead><tr><th>Όνομα</th><th>Username</th><th>Password</th><th>Ενέργεια</th></tr></thead>
               <tbody>
                 ${state.foremen.map(f => `
                   <tr>
@@ -1519,159 +1282,92 @@
         </div>
 
         <div class="card">
-          <div class="card-header">
-            <div><div class="card-title">🛡️ Δικαιώματα Εργοδηγών</div></div>
-          </div>
+          <div class="card-header"><div class="card-title">🛡️ Δικαιώματα Εργοδηγών</div></div>
           <div class="perm-grid">
-            ${items.map(it => `
-              <label class="perm-item" style="cursor:pointer;">
-                <span>${it.label}</span>
-                <input type="checkbox" ${p[it.key] ? "checked" : ""} onchange="toggleForemanPerm('${it.key}', this.checked)" style="width:18px; height:18px;" />
-              </label>
-            `).join("")}
+            ${items.map(it => `<label class="perm-item" style="cursor:pointer;"><span>${it.label}</span><input type="checkbox" ${p[it.key] ? "checked" : ""} onchange="toggleForemanPerm('${it.key}', this.checked)" style="width:18px; height:18px;" /></label>`).join("")}
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <div>
-              <div class="card-title">☁️ Σύνδεση Supabase (${escapeHtml(cloudStatusText)})</div>
-            </div>
+            <div><div class="card-title">☁️ Supabase (${escapeHtml(cloudStatusText)})</div></div>
             <div style="display:flex; gap:8px;">
               <button class="btn btn-light btn-sm" onclick="pullStateFromSupabase(true)">⬇️ Φόρτωση</button>
               <button class="btn btn-success btn-sm" onclick="pushStateToSupabase(true)">⬆️ Αποστολή</button>
             </div>
           </div>
           <div class="form-grid">
-            <div class="form-group">
-              <label>Project URL</label>
-              <input type="text" id="sbUrlInput" value="${escapeHtml(sbConfig.url)}" />
-            </div>
-            <div class="form-group">
-              <label>anon / publishable key</label>
-              <input type="password" id="sbKeyInput" value="${escapeHtml(sbConfig.anonKey)}" />
-            </div>
-            <div class="form-group">
-              <label>Workspace</label>
-              <input type="text" id="sbWsInput" value="${escapeHtml(sbConfig.workspaceId || "ErgotPro-main")}" />
-            </div>
+            <div class="form-group"><label>Project URL</label><input type="text" id="sbUrlInput" value="${escapeHtml(sbConfig.url)}" /></div>
+            <div class="form-group"><label>Publishable Key</label><input type="text" id="sbKeyInput" value="${escapeHtml(sbConfig.anonKey)}" /></div>
+            <div class="form-group"><label>Workspace</label><input type="text" id="sbWsInput" value="${escapeHtml(sbConfig.workspaceId || "ErgotPro-main")}" /></div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700;">
-              <input type="checkbox" id="sbEnabledCheckbox" ${sbConfig.enabled ? "checked" : ""} />
-              <span>Αυτόματος συγχρονισμός Supabase</span>
-            </label>
-            <button type="button" class="btn btn-primary" onclick="saveSupabaseSettingsFromUI()">💾 Αποθήκευση & Σύνδεση</button>
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700;"><input type="checkbox" id="sbEnabledCheckbox" ${sbConfig.enabled ? "checked" : ""} /><span>Αυτόματος συγχρονισμός Supabase</span></label>
+            <button type="button" class="btn btn-primary" onclick="saveSupabaseSettingsFromUI()">💾 Αποθήκευση</button>
           </div>
         </div>
       `;
     }
 
     function saveAdminCredentials() {
-      const u = (document.getElementById("admUserInput")?.value || "").trim();
-      const p = (document.getElementById("admPassInput")?.value || "").trim();
-      if (!u || !p) return alert("Συμπληρώστε Username και Password.");
-      state.adminAccount.username = u;
-      state.adminAccount.password = p;
+      const u = (document.getElementById("admUserInput")?.value || "").trim(), p = (document.getElementById("admPassInput")?.value || "").trim();
+      if (!u || !p) return;
+      state.adminAccount.username = u; state.adminAccount.password = p;
       if (state.session.role === "admin") state.session.username = u;
-      saveState();
-      renderAll();
-      alert("✅ Αποθηκεύτηκαν τα στοιχεία Διαχειριστή.");
+      saveState(); renderAll(); alert("✅ Αποθηκεύτηκε.");
     }
-
     function updateForemanCreds(id) {
-      const f = state.foremen.find(x => x.id === id);
-      const u = (document.getElementById(`fm_u_${id}`)?.value || "").trim();
-      const p = (document.getElementById(`fm_p_${id}`)?.value || "").trim();
-      if (f && u && p) { f.username = u; f.password = p; saveState(); renderAll(); alert("✅ Αποθηκεύτηκαν τα στοιχεία εργοδηγού."); }
+      const f = state.foremen.find(x => x.id === id), u = (document.getElementById(`fm_u_${id}`)?.value || "").trim(), p = (document.getElementById(`fm_p_${id}`)?.value || "").trim();
+      if (f && u && p) { f.username = u; f.password = p; saveState(); renderAll(); alert("✅ Αποθηκεύτηκε."); }
     }
-
     function updateWorkerCreds(id) {
-      const w = state.workers.find(x => x.id === id);
-      const u = (document.getElementById(`wk_u_${id}`)?.value || "").trim();
-      const p = (document.getElementById(`wk_p_${id}`)?.value || "").trim();
-      if (w && u && p) { w.username = u; w.password = p; saveState(); renderAll(); alert("✅ Αποθηκεύτηκαν τα στοιχεία εργαζομένου."); }
+      const w = state.workers.find(x => x.id === id), u = (document.getElementById(`wk_u_${id}`)?.value || "").trim(), p = (document.getElementById(`wk_p_${id}`)?.value || "").trim();
+      if (w && u && p) { w.username = u; w.password = p; saveState(); renderAll(); alert("✅ Αποθηκεύτηκε."); }
     }
-
     function toggleForemanPerm(key, val) { state.foremanPermissions[key] = val; saveState(); renderAll(); }
 
-    /* ================= PUNCH & OTHER TABS ================= */
     function recordPunch(workerId, projectId, zone, timeStr, actorLabel) {
       const dateKey = state.attendanceDate || TODAY_ISO;
       const openLog = state.qrLogs.find(l => l.date === dateKey && l.workerId === workerId && !l.checkOut);
       if (openLog) {
-        openLog.checkOut = timeStr;
-        openLog.checkOutProjectId = projectId;
-        openLog.checkOutZone = zone;
-        openLog.checkOutBy = actorLabel;
+        openLog.checkOut = timeStr; openLog.checkOutProjectId = projectId; openLog.checkOutZone = zone; openLog.checkOutBy = actorLabel;
         const calc = calcHoursBetween(openLog.checkIn, timeStr);
-        openLog.totalHours = calc.total;
-        openLog.regularHours = calc.regular;
-        openLog.overtimeHours = calc.overtime;
+        openLog.totalHours = calc.total; openLog.regularHours = calc.regular; openLog.overtimeHours = calc.overtime;
       } else {
-        state.qrLogs.push({
-          id: "qr_" + Date.now(), date: dateKey, workerId,
-          checkInProjectId: projectId, checkInZone: zone, checkIn: timeStr, checkInBy: actorLabel,
-          checkOutProjectId: "", checkOutZone: "", checkOut: "", checkOutBy: "",
-          totalHours: 0, regularHours: 0, overtimeHours: 0
-        });
+        state.qrLogs.push({ id: "qr_" + Date.now(), date: dateKey, workerId, checkInProjectId: projectId, checkInZone: zone, checkIn: timeStr, checkInBy: actorLabel, checkOutProjectId: "", checkOutZone: "", checkOut: "", checkOutBy: "", totalHours: 0, regularHours: 0, overtimeHours: 0 });
       }
-      saveState();
-      renderAll();
+      saveState(); renderAll();
     }
 
-    function manualPunchAction() {
-      recordPunch(
-        document.getElementById("scanWorkerId").value,
-        document.getElementById("scanProjectId").value,
-        document.getElementById("scanZone").value,
-        document.getElementById("scanTime").value || getCurrentTimeHHMM(),
-        getCurrentActorLabel()
-      );
-    }
-
+    function manualPunchAction() { recordPunch(document.getElementById("scanWorkerId").value, document.getElementById("scanProjectId").value, document.getElementById("scanZone").value, document.getElementById("scanTime").value || getCurrentTimeHHMM(), getCurrentActorLabel()); }
     function simulateQrPunch(workerId) {
       const w = getWorker(workerId);
       const proj = state.session.role === "foreman" ? getCurrentForeman().defaultProject : (state.selectedProjectId !== "all" ? state.selectedProjectId : w.defaultProject);
       const zone = state.zoneFilter !== "ALL" ? state.zoneFilter : w.defaultZone;
       recordPunch(workerId, proj, zone, getCurrentTimeHHMM(), getCurrentActorLabel());
     }
-
     function employeeSelfQrPunch(workerId) {
       const w = getWorker(workerId);
-      const proj = document.getElementById("empScanProject")?.value || w.defaultProject;
-      const zone = document.getElementById("empScanZone")?.value || w.defaultZone;
-      recordPunch(workerId, proj, zone, getCurrentTimeHHMM(), `Αυτοσκανάρισμα QR (${w.name})`);
+      recordPunch(workerId, document.getElementById("empScanProject")?.value || w.defaultProject, document.getElementById("empScanZone")?.value || w.defaultZone, getCurrentTimeHHMM(), `Αυτοσκανάρισμα QR (${w.name})`);
     }
-
     function quickClockOut(logId) {
-      const log = state.qrLogs.find(x => x.id === logId);
-      if (!log) return;
+      const log = state.qrLogs.find(x => x.id === logId); if (!log) return;
       const outTime = getCurrentTimeHHMM();
-      log.checkOut = outTime;
-      log.checkOutProjectId = state.selectedProjectId !== "all" ? state.selectedProjectId : log.checkInProjectId;
-      log.checkOutZone = log.checkInZone;
-      log.checkOutBy = getCurrentActorLabel();
+      log.checkOut = outTime; log.checkOutProjectId = state.selectedProjectId !== "all" ? state.selectedProjectId : log.checkInProjectId; log.checkOutZone = log.checkInZone; log.checkOutBy = getCurrentActorLabel();
       const calc = calcHoursBetween(log.checkIn, outTime);
       log.totalHours = calc.total; log.regularHours = calc.regular; log.overtimeHours = calc.overtime;
       saveState(); renderAll();
     }
-
     function deleteQrLog(logId) { state.qrLogs = state.qrLogs.filter(x => x.id !== logId); saveState(); renderAll(); }
     function changeAttendanceDate(iso) { state.attendanceDate = iso || TODAY_ISO; saveState(); renderAll(); }
 
     async function startCameraScanner() {
-      const statusEl = document.getElementById("scannerStatus");
-      const video = document.getElementById("qrVideo");
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (statusEl) statusEl.textContent = "Η κάμερα δεν υποστηρίζεται εδώ.";
-        return;
-      }
+      const statusEl = document.getElementById("scannerStatus"), video = document.getElementById("qrVideo");
+      if (!navigator.mediaDevices?.getUserMedia) { if (statusEl) statusEl.textContent = "Η κάμερα δεν υποστηρίζεται εδώ."; return; }
       try {
         stopScanner();
         activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        video.srcObject = activeStream;
-        video.style.display = "block";
+        video.srcObject = activeStream; video.style.display = "block";
         if (statusEl) statusEl.textContent = "Κάμερα ενεργή...";
         if ("BarcodeDetector" in window) {
           const detector = new BarcodeDetector({ formats: ["qr_code"] });
@@ -1681,21 +1377,12 @@
               if (barcodes.length > 0) {
                 const parts = (barcodes[0].rawValue || "").split(":");
                 const found = state.workers.find(w => w.id === parts[2] || w.code === parts[1]);
-                if (found) {
-                  stopScanner();
-                  if (state.session.role === "worker") {
-                    if (found.id === state.session.userId) employeeSelfQrPunch(found.id);
-                  } else {
-                    simulateQrPunch(found.id);
-                  }
-                }
+                if (found) { stopScanner(); if (state.session.role === "worker") { if (found.id === state.session.userId) employeeSelfQrPunch(found.id); } else { simulateQrPunch(found.id); } }
               }
             } catch (e) {}
           }, 500);
         }
-      } catch (e) {
-        if (statusEl) statusEl.textContent = "Δεν δόθηκε πρόσβαση στην κάμερα.";
-      }
+      } catch (e) { if (statusEl) statusEl.textContent = "Δεν δόθηκε πρόσβαση στην κάμερα."; }
     }
 
     function viewDashboard() {
@@ -1734,9 +1421,7 @@
     function viewSchedule() {
       const canEdit = state.session.role === "admin" || state.foremanPermissions.canEditProgress;
       const filteredPhases = state.phases.filter(ph => isFilteredProject(ph.projectId) && matchesZone(ph.zone));
-      const ganttStart = parseDate("2026-11-15");
-      const ganttEnd = parseDate("2027-03-15");
-      const totalSpanMs = ganttEnd - ganttStart;
+      const ganttStart = parseDate("2026-11-15"), ganttEnd = parseDate("2027-03-15"), totalSpanMs = ganttEnd - ganttStart;
       const pctPos = (iso) => Math.min(100, Math.max(0, ((parseDate(iso) - ganttStart) / totalSpanMs) * 100));
       return `
         <div class="card">
@@ -1744,9 +1429,7 @@
           <div class="gantt-container" style="margin-bottom:14px;">
             <div class="gantt-inner">
               ${filteredPhases.map(ph => {
-                const st = getPhaseStatus(ph);
-                const left = pctPos(ph.start);
-                const width = Math.max(3, pctPos(ph.end) - left);
+                const st = getPhaseStatus(ph), left = pctPos(ph.start), width = Math.max(3, pctPos(ph.end) - left);
                 return `<div class="gantt-row"><div class="gantt-label">${escapeHtml(ph.title)}</div><div class="gantt-track"><div class="gantt-marker marker-today" style="left:${pctPos(TODAY_ISO)}%"></div><div class="gantt-bar ${st.key}" style="left:${left}%; width:${width}%;">${ph.progress}%</div></div></div>`;
               }).join("")}
             </div>
@@ -1805,7 +1488,7 @@
     }
     function closeReportModal() { document.getElementById("reportModal").classList.remove("open"); }
     function copyReportText() { navigator.clipboard?.writeText(document.getElementById("reportText").textContent); }
-    function exportBackup() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `ergotaxio-pro-v8-backup-${TODAY_ISO}.json`; a.click(); URL.revokeObjectURL(url); }
+    function exportBackup() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `ergotaxio-pro-v9-backup-${TODAY_ISO}.json`; a.click(); URL.revokeObjectURL(url); }
     function importBackup(event) { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { state = { ...safeClone(DEFAULT_STATE), ...JSON.parse(reader.result) }; ensureCredentials(); saveState(); renderAll(); } catch (err) { alert("Μη έγκυρο αρχείο JSON."); } }; reader.readAsText(file); event.target.value = ""; }
     function formatEuro(val) { return (Number(val) || 0).toLocaleString("el-GR", { style: "currency", currency: "EUR", maximumFractionDigits: 2 }); }
     function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
